@@ -319,6 +319,43 @@ describe('FrontendDataSet', () => {
 		expect(await screen.findByText('Rendered Blue')).toBeInTheDocument();
 	});
 
+	it('selects every item at once when a view selects all in one step', async () => {
+		fetch.mockResponse(
+			JSON.stringify({
+				items: [
+					{id: 1, name: 'Blue'},
+					{id: 2, name: 'Red'},
+				],
+				lastPage: 3,
+				page: 1,
+				pageSize: 2,
+				totalCount: 5,
+			})
+		);
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				selectionType="multiple"
+				showSelectAll
+				views={[{...VIEWS[0], selectAllInOneStep: true}]}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+
+		expect(
+			screen.getByText('all-selected-x-of-x-items')
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', {name: 'select-all'})
+		).not.toBeInTheDocument();
+	});
+
 	it('shows an error when a visualization mode client extension fails to load', async () => {
 		const consoleErrorSpy = jest
 			.spyOn(console, 'error')
