@@ -1817,6 +1817,7 @@ const FrontendDataSetContent = ({
 				onSelectAll={(value: boolean) => {
 					setAllItemsSelectedActive(value);
 				}}
+				selectAllInOneStep={activeView.selectAllInOneStep}
 				selectItems={(items: Array<any>) => {
 					selectItems(items);
 				}}
