@@ -24,7 +24,9 @@ const SelectionCheckbox = ({
 	selectedItemsValue,
 	total,
 }: SelectionCheckboxProps) => {
-	const {allItemsSelectedActive} = useContext(FrontendDataSetContext);
+	const {allItemsSelectedActive, selectedItemsCount} = useContext(
+		FrontendDataSetContext
+	);
 
 	let label = sub(
 		Liferay.Language.get('select-all-x-on-the-page'),
@@ -37,7 +39,7 @@ const SelectionCheckbox = ({
 				'clear-selection.-there-are-currently-x-of-x-x-selected'
 			),
 			selectAllInOneStep && allItemsSelectedActive
-				? String(total)
+				? String(selectedItemsCount)
 				: selectedItemsValue.length.toString(),
 			selectAllInOneStep ? String(total) : items.length.toString(),
 			Liferay.Language.get('items')

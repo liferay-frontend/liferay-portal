@@ -61,6 +61,7 @@ export interface IFrontendDataSetContext {
 		defaultBodyContent?: object;
 	};
 	inlineEditingSettings?: IInlineEditingSettings;
+	isItemSelected: (value: any) => boolean;
 	itemsActions?: Array<IItemsActions>;
 	itemsChanges?: {[key: string]: any};
 	loadData: Function;
@@ -93,6 +94,7 @@ export interface IFrontendDataSetContext {
 	selectItems: (value: any) => void;
 	selectable?: boolean;
 	selectedItems?: Array<any>;
+	selectedItemsCount: number;
 	selectedItemsKey: string;
 	selectedItemsValue?: Array<any>;
 	selectionType?: 'single' | 'multiple';
@@ -134,6 +136,7 @@ const FrontendDataSetContext = React.createContext({
 	hideManagementBarInEmptyState: false,
 	highlightItems: () => {},
 	id: '',
+	isItemSelected: () => false,
 	loadData: () => {},
 	onActionDropdownItemClick: () => {},
 	onBulkActionItemClick: () => {},
@@ -149,6 +152,7 @@ const FrontendDataSetContext = React.createContext({
 	selectItems: () => {},
 	selectable: false,
 	selectedItems: [],
+	selectedItemsCount: 0,
 	selectedItemsValue: [],
 	showColumnsVisibility: true,
 	toggleItemInlineEdit: () => {},

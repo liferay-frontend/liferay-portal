@@ -78,6 +78,7 @@ function BulkActions({
 		globalFDSState,
 		onBulkActionItemClick,
 		searchParam,
+		selectedItemsCount,
 		showBulkActionsManagementBar,
 		showBulkActionsManagementBarActions,
 		showInfoPanel,
@@ -228,8 +229,7 @@ function BulkActions({
 					<ManagementToolbar.ItemList className="d-flex justify-content-between ml-2">
 						<li className="nav-item">
 							<span className="text-truncate">
-								{selectedItemsValue.length === total ||
-								allItemsSelectedActive
+								{selectedItemsCount === total
 									? sub(
 											Liferay.Language.get(
 												'all-selected-x-of-x-items'
@@ -241,7 +241,7 @@ function BulkActions({
 											Liferay.Language.get(
 												'x-of-x-items-selected'
 											),
-											selectedItemsValue.length,
+											selectedItemsCount,
 											total
 										)}
 							</span>
