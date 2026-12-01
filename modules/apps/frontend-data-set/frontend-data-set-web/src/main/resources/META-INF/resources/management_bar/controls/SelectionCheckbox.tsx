@@ -24,9 +24,8 @@ const SelectionCheckbox = ({
 	selectedItemsValue,
 	total,
 }: SelectionCheckboxProps) => {
-	const {allItemsSelectedActive, selectedItemsCount} = useContext(
-		FrontendDataSetContext
-	);
+	const {allItemsSelectedActive, excludedItemsValue, selectedItemsCount} =
+		useContext(FrontendDataSetContext);
 
 	let label = sub(
 		Liferay.Language.get('select-all-x-on-the-page'),
@@ -55,8 +54,10 @@ const SelectionCheckbox = ({
 				aria-labelledby="itemsSelectorLabel"
 				checked={allItemsSelectedActive || !!selectedItemsValue.length}
 				indeterminate={
-					!!selectedItemsValue.length &&
-					items.length !== selectedItemsValue.length
+					allItemsSelectedActive
+						? !!excludedItemsValue.length
+						: !!selectedItemsValue.length &&
+							items.length !== selectedItemsValue.length
 				}
 				name="items-selector"
 				onChange={handleCheckboxClick}

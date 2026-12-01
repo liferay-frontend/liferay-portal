@@ -408,6 +408,12 @@ export interface IFrontendDataSetProps {
 	saveDataSetUserConfigurationURL?: string;
 	searchAsYouType?: boolean;
 	searchSuggestionsEnabled?: boolean;
+
+	// Lets an item be unchecked while Select All is active. Only
+	// onBulkActionItemClick receives the unchecked items (excludedKeyValues),
+	// and it must leave them out of the action.
+
+	selectAllExclusionsEnabled?: boolean;
 	selectedItems?: any[];
 	selectedItemsKey?: string | undefined;
 	selectionType?: 'single' | 'multiple';

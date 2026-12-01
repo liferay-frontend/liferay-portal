@@ -75,6 +75,7 @@ function BulkActions({
 		actionParameterName,
 		allItemsSelectedActive,
 		apiURL,
+		excludedItemsValue,
 		globalFDSState,
 		onBulkActionItemClick,
 		searchParam,
@@ -151,8 +152,13 @@ function BulkActions({
 					items: allItemsSelectedActive ? [] : selectedItems,
 					keyValues: allItemsSelectedActive ? [] : selectedItemsValue,
 					selectAll: allItemsSelectedActive,
-					...(allItemsSelectedActive &&
-						getAdditionalData(globalFDSState.filters, searchParam)),
+					...(allItemsSelectedActive && {
+						...getAdditionalData(
+							globalFDSState.filters,
+							searchParam
+						),
+						excludedKeyValues: excludedItemsValue,
+					}),
 				},
 			});
 		}
@@ -213,10 +219,19 @@ function BulkActions({
 			filterBulkActions({
 				allItemsSelectedActive,
 				bulkActions,
+				excludedItemsValue,
 				globalFDSState,
+				onBulkActionItemClick,
 				selectedItems,
 			}),
-		[allItemsSelectedActive, bulkActions, globalFDSState, selectedItems]
+		[
+			allItemsSelectedActive,
+			bulkActions,
+			excludedItemsValue,
+			globalFDSState,
+			onBulkActionItemClick,
+			selectedItems,
+		]
 	);
 
 	return showBulkActionsManagementBar && selectedItemsValue.length ? (
