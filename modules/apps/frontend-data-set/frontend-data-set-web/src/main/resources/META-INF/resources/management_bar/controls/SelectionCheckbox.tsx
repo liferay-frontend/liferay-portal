@@ -12,28 +12,40 @@ import FrontendDataSetContext from '../../FrontendDataSetContext';
 interface SelectionCheckboxProps {
 	handleCheckboxClick: () => void;
 	items: Array<any>;
+	selectAllInOneStep?: boolean;
 	selectedItemsValue: any;
+	total?: number;
 }
 
 const SelectionCheckbox = ({
 	handleCheckboxClick,
 	items,
+	selectAllInOneStep,
 	selectedItemsValue,
+	total,
 }: SelectionCheckboxProps) => {
 	const {allItemsSelectedActive} = useContext(FrontendDataSetContext);
-	const label = selectedItemsValue.length
-		? sub(
-				Liferay.Language.get(
-					'clear-selection.-there-are-currently-x-of-x-x-selected'
-				),
-				selectedItemsValue.length.toString(),
-				items.length.toString(),
-				Liferay.Language.get('items')
-			)
-		: sub(
-				Liferay.Language.get('select-all-x-on-the-page'),
-				Liferay.Language.get('items')
-			);
+
+	let label = sub(
+		Liferay.Language.get('select-all-x-on-the-page'),
+		Liferay.Language.get('items')
+	);
+
+	if (selectedItemsValue.length) {
+		label = sub(
+			Liferay.Language.get(
+				'clear-selection.-there-are-currently-x-of-x-x-selected'
+			),
+			selectAllInOneStep && allItemsSelectedActive
+				? String(total)
+				: selectedItemsValue.length.toString(),
+			selectAllInOneStep ? String(total) : items.length.toString(),
+			Liferay.Language.get('items')
+		);
+	}
+	else if (selectAllInOneStep) {
+		label = Liferay.Language.get('select-all');
+	}
 
 	return (
 		<>
