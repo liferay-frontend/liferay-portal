@@ -141,7 +141,7 @@ public class FDSSampleDisplayContext {
 
 			if (Objects.equals(
 					fdsVisualizationModeCET.getExternalReferenceCode(),
-					"LXC:liferay-sample-fds-visualization-mode")) {
+					"LXC:liferay-sample-fds-visualization-mode-1")) {
 
 				return fdsVisualizationModeCET;
 			}
