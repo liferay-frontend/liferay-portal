@@ -8,12 +8,16 @@ import {IBaseFilterState, IBulkActionItem, IFDSState} from '../types';
 const filterBulkActions = ({
 	allItemsSelectedActive,
 	bulkActions,
+	excludedItemsValue = [],
 	globalFDSState,
+	onBulkActionItemClick,
 	selectedItems,
 }: {
 	allItemsSelectedActive: boolean;
 	bulkActions: Array<IBulkActionItem>;
+	excludedItemsValue?: Array<any>;
 	globalFDSState: IFDSState;
+	onBulkActionItemClick?: Function;
 	selectedItems: Array<any>;
 }): Array<IBulkActionItem> => {
 	if (!bulkActions) {
@@ -29,11 +33,23 @@ const filterBulkActions = ({
 		selectedItems,
 	};
 
+	// Only onBulkActionItemClick receives the excluded items, so a bulk action
+	// that runs another way would act on every item. Posting the excluded
+	// items with the form is another option.
+
+	const hasExcludedItems =
+		allItemsSelectedActive && !!excludedItemsValue.length;
+
 	return bulkActions
 		.filter(
 			(bulkAction) =>
 				!bulkAction.isVisible ||
 				bulkAction.isVisible(bulkActionCallbackContext)
+		)
+		.filter(
+			(bulkAction) =>
+				!hasExcludedItems ||
+				(!!onBulkActionItemClick && bulkAction.target !== 'sidePanel')
 		)
 		.map((bulkAction) => {
 			if (!bulkAction.isDisabled) {
