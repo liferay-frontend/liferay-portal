@@ -9,6 +9,8 @@ import com.liferay.frontend.data.set.SystemFDSEntry;
 import com.liferay.frontend.data.set.SystemFDSEntryRegistry;
 import com.liferay.frontend.data.set.internal.serializer.CustomFDSSerializer;
 import com.liferay.frontend.data.set.serializer.FDSSerializer;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
@@ -151,6 +153,40 @@ public class FDSRendererImplTest {
 		Map<String, Object> props = _render(true);
 
 		Assert.assertFalse((boolean)props.get("showPagination"));
+	}
+
+	@Test
+	public void testRenderWithSelectionFilterTokenResolutions()
+		throws Exception {
+
+		_mockCustomFDSSerializer();
+
+		_fdsRendererImpl.render(
+			HashMapBuilder.<String, Object>put(
+				"selectionFilterTokenResolutions",
+				JSONUtil.put("filter", JSONUtil.put("token", "value"))
+			).build(),
+			RandomTestUtil.randomString(), _FDS_NAME, _httpServletRequest, null,
+			RandomTestUtil.randomBoolean(), null, new StringWriter());
+
+		ArgumentCaptor<Map<String, JSONObject>> argumentCaptor =
+			ArgumentCaptor.forClass(Map.class);
+
+		Mockito.verify(
+			_customFDSSerializer
+		).serializeFilters(
+			Mockito.eq(_FDS_NAME), Mockito.eq(_httpServletRequest),
+			argumentCaptor.capture()
+		);
+
+		Map<String, JSONObject> selectionFilterTokenResolutionsJSONObjects =
+			argumentCaptor.getValue();
+
+		JSONObject tokenResolutionsJSONObject =
+			selectionFilterTokenResolutionsJSONObjects.get("filter");
+
+		Assert.assertEquals(
+			"value", tokenResolutionsJSONObject.getString("token"));
 	}
 
 	private void _mockCustomFDSSerializer() {
