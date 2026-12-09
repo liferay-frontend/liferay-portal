@@ -31,6 +31,7 @@ export interface IFrontendDataSetContext {
 		listSection?: Array<IInternalRenderer>;
 		tableCell?: Array<TRenderer>;
 	};
+	excludedItemsValue: Array<any>;
 	executeAsyncItemAction: ({
 		errorMessage,
 		method,
@@ -61,6 +62,7 @@ export interface IFrontendDataSetContext {
 		defaultBodyContent?: object;
 	};
 	inlineEditingSettings?: IInlineEditingSettings;
+	isItemSelected: (value: any) => boolean;
 	itemsActions?: Array<IItemsActions>;
 	itemsChanges?: {[key: string]: any};
 	loadData: Function;
@@ -90,8 +92,10 @@ export interface IFrontendDataSetContext {
 	searchParam?: string;
 	searchSuggestionsEnabled: boolean;
 	searching: boolean;
+	selectItems: (value: any) => void;
 	selectable?: boolean;
 	selectedItems?: Array<any>;
+	selectedItemsCount: number;
 	selectedItemsKey: string;
 	selectedItemsValue?: Array<any>;
 	selectionType?: 'single' | 'multiple';
@@ -116,6 +120,7 @@ export interface IFrontendDataSetContext {
 	}: IDataSetData) => void;
 	updateFilters: IConfigInURLUpdaterThunk<EConfigInURLKeys.ACTIVE_FILTERS>;
 	updateItem: Function;
+	updateTotalSelectableItems: (totalSelectableItems?: number) => void;
 	updateUserConfiguration: (
 		configuration: IUserConfiguration
 	) => Promise<void>;
@@ -127,11 +132,13 @@ const FrontendDataSetContext = React.createContext({
 	allItemsSelectedActive: false,
 	applyItemInlineUpdates: () => {},
 	createInlineItem: () => {},
+	excludedItemsValue: [],
 	executeAsyncItemAction: () => {},
 	forceSortsUpdate: () => {},
 	hideManagementBarInEmptyState: false,
 	highlightItems: () => {},
 	id: '',
+	isItemSelected: () => false,
 	loadData: () => {},
 	onActionDropdownItemClick: () => {},
 	onBulkActionItemClick: () => {},
@@ -144,14 +151,17 @@ const FrontendDataSetContext = React.createContext({
 	openSidePanel: () => {},
 	searchAsYouType: false,
 	searchSuggestionsEnabled: false,
+	selectItems: () => {},
 	selectable: false,
 	selectedItems: [],
+	selectedItemsCount: 0,
 	selectedItemsValue: [],
 	showColumnsVisibility: true,
 	toggleItemInlineEdit: () => {},
 	updateAdditionalAPIURLParameters: () => {},
 	updateDataSetItems: () => {},
 	updateItem: () => {},
+	updateTotalSelectableItems: () => {},
 } as unknown as IFrontendDataSetContext);
 
 export default FrontendDataSetContext;

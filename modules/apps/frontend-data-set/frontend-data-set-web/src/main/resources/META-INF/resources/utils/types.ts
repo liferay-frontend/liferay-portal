@@ -317,6 +317,7 @@ export interface IView {
 	label?: string;
 	name?: string;
 	schema?: ISchema;
+	selectAllInOneStep?: boolean;
 	selectable?: boolean;
 	setItemComponentProps?: ({item, props}: {item: any; props: any}) => any;
 	showPagination?: boolean;
@@ -407,6 +408,12 @@ export interface IFrontendDataSetProps {
 	saveDataSetUserConfigurationURL?: string;
 	searchAsYouType?: boolean;
 	searchSuggestionsEnabled?: boolean;
+
+	// Lets an item be unchecked while Select All is active. Only
+	// onBulkActionItemClick receives the unchecked items (excludedKeyValues),
+	// and it must leave them out of the action.
+
+	selectAllExclusionsEnabled?: boolean;
 	selectedItems?: any[];
 	selectedItemsKey?: string | undefined;
 	selectionType?: 'single' | 'multiple';
@@ -445,6 +452,7 @@ export interface IManagementBarProps {
 	onBulkActionsClear: () => void;
 	onSelectAll: (value: boolean) => void;
 	pageSelectedItemsValue?: Array<any>;
+	selectAllInOneStep?: boolean;
 	selectItems: (value: any) => void;
 	selectedItems?: Array<any>;
 	selectedItemsKey: string;

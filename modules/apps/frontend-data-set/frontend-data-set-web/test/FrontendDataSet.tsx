@@ -6,7 +6,7 @@
 import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetch from 'jest-fetch-mock';
-import React, {useContext} from 'react';
+import React, {useContext, useEffect} from 'react';
 
 import '@testing-library/jest-dom';
 
@@ -89,6 +89,60 @@ function refreshFromTheOutside(id: string) {
 	const [, handleRefreshFromTheOutside] = calls[calls.length - 1];
 
 	act(() => handleRefreshFromTheOutside({id}));
+}
+
+// A view with nested rows: Green is a row the view loads itself, outside the
+// data set items
+
+function NestedRowsView({
+	items,
+	onItemSelectionChange,
+}: {
+	items: Array<{id: number; name: string}>;
+	onItemSelectionChange: (item: {id: number; name: string}) => void;
+}) {
+	const {isItemSelected, selectedItemsCount} = useContext(
+		FrontendDataSetContext
+	);
+
+	return (
+		<>
+			<output>{selectedItemsCount}</output>
+
+			{[...items, {id: 3, name: 'Green'}].map((item) => (
+				<input
+					aria-label={item.name}
+					checked={isItemSelected(item.id)}
+					key={item.id}
+					onChange={() => onItemSelectionChange(item)}
+					type="checkbox"
+				/>
+			))}
+		</>
+	);
+}
+
+const NESTED_ROWS_VIEWS = [
+	{
+		component: NestedRowsView,
+		default: true,
+		label: 'Nested Rows',
+		name: 'nestedRows',
+		selectAllInOneStep: true,
+	},
+];
+
+function nestedItemsResponse() {
+	return JSON.stringify({
+		items: [
+			{id: 1, name: 'Blue'},
+			{id: 2, name: 'Red'},
+		],
+		lastPage: 1,
+		page: 1,
+		pageSize: 20,
+		totalCount: 3,
+	});
 }
 
 describe('FrontendDataSet', () => {
@@ -285,6 +339,45 @@ describe('FrontendDataSet', () => {
 		expect(screen.getByText('newer')).toBeInTheDocument();
 	});
 
+	it('offers Select All while a view has more selectable items than the data set', async () => {
+		fetch.mockResponse(itemsResponse(['Blue', 'Red']));
+
+		// A cell renderer stands in for a view with nested rows, which can
+		// select more items than the data set has
+
+		function NestedRowsProbe({itemData}: {itemData: {name: string}}) {
+			const {updateTotalSelectableItems} = useContext(
+				FrontendDataSetContext
+			);
+
+			useEffect(() => {
+				updateTotalSelectableItems(5);
+			}, [updateTotalSelectableItems]);
+
+			return <span>{itemData.name}</span>;
+		}
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				customDataRenderers={{default: NestedRowsProbe}}
+				id={id}
+				selectionType="multiple"
+				showSelectAll
+				views={VIEWS}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+
+		expect(
+			screen.getByRole('button', {name: 'select-all'})
+		).toBeInTheDocument();
+	});
+
 	it('renders client extension cells when a view without fields follows the table', async () => {
 		fetch.mockResponse(itemsResponse(['Blue']));
 
@@ -317,6 +410,189 @@ describe('FrontendDataSet', () => {
 		);
 
 		expect(await screen.findByText('Rendered Blue')).toBeInTheDocument();
+	});
+
+	it('selects every item at once when a view selects all in one step', async () => {
+		fetch.mockResponse(
+			JSON.stringify({
+				items: [
+					{id: 1, name: 'Blue'},
+					{id: 2, name: 'Red'},
+				],
+				lastPage: 3,
+				page: 1,
+				pageSize: 2,
+				totalCount: 5,
+			})
+		);
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				selectionType="multiple"
+				showSelectAll
+				views={[{...VIEWS[0], selectAllInOneStep: true}]}
+			/>
+		);
+
+		await screen.findByText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+
+		expect(
+			screen.getByText('all-selected-x-of-x-items')
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('button', {name: 'select-all'})
+		).not.toBeInTheDocument();
+	});
+
+	it('excludes the items unchecked after Select All, loaded by the data set or by the view', async () => {
+		fetch.mockResponse(nestedItemsResponse());
+
+		const onBulkActionItemClick = jest.fn();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				onBulkActionItemClick={onBulkActionItemClick}
+				selectAllExclusionsEnabled
+				selectionType="multiple"
+				views={NESTED_ROWS_VIEWS}
+			/>
+		);
+
+		await screen.findByLabelText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+
+		expect(screen.getByRole('status')).toHaveTextContent('3');
+
+		await userEvent.click(screen.getByLabelText('Blue'));
+		await userEvent.click(screen.getByLabelText('Green'));
+
+		expect(screen.getByRole('status')).toHaveTextContent('1');
+		expect(screen.getByLabelText('Blue')).not.toBeChecked();
+		expect(screen.getByLabelText('Green')).not.toBeChecked();
+		expect(screen.getByLabelText('Red')).toBeChecked();
+
+		await userEvent.click(screen.getByRole('button', {name: 'actions'}));
+		await userEvent.click(screen.getByRole('menuitem', {name: 'Delete'}));
+
+		expect(onBulkActionItemClick).toHaveBeenCalledWith(
+			expect.objectContaining({
+				selectedData: expect.objectContaining({
+					excludedKeyValues: [1, 3],
+					selectAll: true,
+				}),
+			})
+		);
+	});
+
+	it('hides the bulk actions that cannot leave the excluded items out', async () => {
+		fetch.mockResponse(nestedItemsResponse());
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[
+					{data: {id: 'delete'}, label: 'Delete'},
+					{
+						data: {id: 'edit'},
+						href: '/edit',
+						label: 'Edit',
+						target: 'sidePanel',
+					},
+				]}
+				id={id}
+				onBulkActionItemClick={jest.fn()}
+				selectAllExclusionsEnabled
+				selectionType="multiple"
+				views={NESTED_ROWS_VIEWS}
+			/>
+		);
+
+		await screen.findByLabelText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+		await userEvent.click(screen.getByLabelText('Blue'));
+		await userEvent.click(screen.getByRole('button', {name: 'actions'}));
+
+		expect(
+			screen.getByRole('menuitem', {name: 'Delete'})
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole('menuitem', {name: 'Edit'})
+		).not.toBeInTheDocument();
+	});
+
+	it('keeps the loaded items selected when an item is unchecked after Select All without exclusions', async () => {
+		fetch.mockResponse(nestedItemsResponse());
+
+		const onBulkActionItemClick = jest.fn();
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				bulkActions={[{data: {id: 'delete'}, label: 'Delete'}]}
+				id={id}
+				onBulkActionItemClick={onBulkActionItemClick}
+				selectionType="multiple"
+				views={NESTED_ROWS_VIEWS}
+			/>
+		);
+
+		await screen.findByLabelText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+		await userEvent.click(screen.getByLabelText('Blue'));
+
+		expect(screen.getByRole('status')).toHaveTextContent('1');
+
+		await userEvent.click(screen.getByRole('button', {name: 'actions'}));
+		await userEvent.click(screen.getByRole('menuitem', {name: 'Delete'}));
+
+		expect(onBulkActionItemClick).toHaveBeenCalledWith(
+			expect.objectContaining({
+				selectedData: expect.objectContaining({
+					keyValues: [2],
+					selectAll: false,
+				}),
+			})
+		);
+	});
+
+	it('starts the exclusions over when the search changes', async () => {
+		fetch.mockResponse(nestedItemsResponse());
+
+		render(
+			<FrontendDataSet
+				apiURL="/o/products"
+				id={id}
+				selectAllExclusionsEnabled
+				selectionType="multiple"
+				showNavBarWhenSelected
+				views={NESTED_ROWS_VIEWS}
+			/>
+		);
+
+		await screen.findByLabelText('Red');
+
+		await userEvent.click(screen.getByTitle('select-items'));
+		await userEvent.click(screen.getByLabelText('Blue'));
+
+		expect(screen.getByRole('status')).toHaveTextContent('2');
+
+		await userEvent.type(screen.getByRole('searchbox'), 'e{Enter}');
+
+		await waitFor(() =>
+			expect(screen.getByRole('status')).toHaveTextContent('3')
+		);
+		expect(screen.getByLabelText('Blue')).toBeChecked();
 	});
 
 	it('shows an error when a visualization mode client extension fails to load', async () => {
