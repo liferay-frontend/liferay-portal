@@ -196,7 +196,7 @@ export default function ClientExtensionView({
 			loadData: async () => {
 				await loadDataRef.current();
 			},
-			loadPage: async (page) => {
+			loadPage: async (page, options) => {
 				if (!requestPageRef.current) {
 					throw new Error('The data set cannot load pages');
 				}
@@ -206,7 +206,11 @@ export default function ClientExtensionView({
 					lastPage,
 					page: loadedPage,
 					totalCount,
-				} = await requestPageRef.current(page);
+				} = await requestPageRef.current(
+					page,
+					undefined,
+					options?.pageSize
+				);
 
 				return {
 					items,
