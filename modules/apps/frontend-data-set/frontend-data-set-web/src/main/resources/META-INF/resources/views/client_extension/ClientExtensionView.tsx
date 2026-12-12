@@ -13,6 +13,7 @@ import filterItemActions from '../../utils/actionItems/filterItemActions';
 import formatActionURL from '../../utils/actionItems/formatActionURL';
 import handleActionClick from '../../utils/actionItems/handleActionClick';
 import canUpdateItem from '../../utils/canUpdateItem';
+import {getLocalizedValue} from '../../utils/getLocalizedValue';
 import {EItemActionsType, IItemsActions} from '../../utils/types';
 import ViewErrorAlert from '../ViewErrorAlert';
 
@@ -26,6 +27,7 @@ import type {
 } from '@liferay/js-api/data-set';
 
 interface IClientExtensionViewProps {
+	config?: FDSVisualizationModeArgs['config'];
 	items: Array<FDSVisualizationModeItem>;
 	moduleURL?: string;
 	onItemSelectionChange: (
@@ -94,6 +96,7 @@ function flattenActions(actions: Array<IItemsActions>): Array<IItemsActions> {
 }
 
 export default function ClientExtensionView({
+	config,
 	items,
 	moduleURL,
 	onItemSelectionChange,
@@ -134,6 +137,7 @@ export default function ClientExtensionView({
 	const args = useMemo<FDSVisualizationModeArgs>(
 		() => ({
 			canUpdateItem,
+			config,
 			getItemActions: (item) => {
 				const current = contextRef.current;
 
@@ -192,6 +196,25 @@ export default function ClientExtensionView({
 					label: action.label ?? '',
 				}));
 			},
+			getItemKey: (item) =>
+				getObjectValueFromPath({
+					object: item,
+					path: contextRef.current.selectedItemsKey,
+				}),
+			getItemValue: (item, part) => {
+				const fieldName = schema?.[part];
+
+				if (!fieldName) {
+					return undefined;
+				}
+
+				try {
+					return getLocalizedValue(item, fieldName)?.value;
+				}
+				catch {
+					return undefined;
+				}
+			},
 			items,
 			loadData: async () => {
 				await loadDataRef.current();
@@ -219,10 +242,22 @@ export default function ClientExtensionView({
 					total: totalCount,
 				};
 			},
+			locale: Liferay.ThemeDisplay.getBCP47LanguageId(),
 			schema,
 			selection:
 				selectable && selectionType
 					? {
+							isSelected: (item) =>
+								(selectedItemsValue ?? []).some(
+									(value) =>
+										String(value) ===
+										String(
+											getObjectValueFromPath({
+												object: item,
+												path: selectedItemsKey,
+											})
+										)
+								),
 							itemsKey: selectedItemsKey,
 							selectedValues: selectedItemsValue ?? [],
 							toggleItem: (item) =>
@@ -238,6 +273,7 @@ export default function ClientExtensionView({
 				contextRef.current.patchItem(item, patch, options),
 		}),
 		[
+			config,
 			items,
 			schema,
 			selectable,

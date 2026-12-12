@@ -618,3 +618,94 @@ describe('ClientExtensionView item updates and actions', () => {
 		);
 	});
 });
+
+describe('ClientExtensionView item identity, values and configuration', () => {
+	const renderArgsView = ({
+		config,
+		selectable = true,
+		selectedItemsValue = [],
+	}: {
+		config?: Record<string, unknown>;
+		selectable?: boolean;
+		selectedItemsValue?: Array<unknown>;
+	} = {}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		render(
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						loadData: jest.fn(),
+						selectable,
+						selectedItemsKey: 'id',
+						selectedItemsValue,
+						selectionType: 'multiple',
+					} as any
+				}
+			>
+				<ClientExtensionView
+					config={config}
+					items={[]}
+					onItemSelectionChange={jest.fn()}
+					schema={{
+						owner: 'author.name',
+						title: 'title',
+					}}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const args: FDSVisualizationModeArgs =
+			update.mock.calls[update.mock.calls.length - 1][0];
+
+		return args;
+	};
+
+	it('gives the key of an item even when the items cannot be selected', () => {
+		const args = renderArgsView({selectable: false});
+
+		expect(args.selection).toBeUndefined();
+		expect(args.getItemKey({id: 7})).toBe(7);
+	});
+
+	it('tells which items are selected', () => {
+		const args = renderArgsView({selectedItemsValue: [1, '2']});
+
+		expect(args.selection?.isSelected({id: 1})).toBe(true);
+		expect(args.selection?.isSelected({id: 2})).toBe(true);
+		expect(args.selection?.isSelected({id: 3})).toBe(false);
+	});
+
+	it('reads the value of a part of the schema, nested or localized', () => {
+		const args = renderArgsView();
+
+		expect(
+			args.getItemValue(
+				{
+					author: {name: 'Ana'},
+					title: 'Hello',
+				},
+				'owner'
+			)
+		).toBe('Ana');
+
+		expect(args.getItemValue({title: 'Hello'}, 'title')).toBe('Hello');
+		expect(args.getItemValue({title: 'Hello'}, 'unmapped')).toBeUndefined();
+		expect(args.getItemValue({}, 'owner')).toBeUndefined();
+	});
+
+	it('hands the configuration and the language of the user', () => {
+		const config = {columns: ['Todo', 'Done']};
+
+		const args = renderArgsView({config});
+
+		expect(args.config).toBe(config);
+		expect(args.locale).toBe(Liferay.ThemeDisplay.getBCP47LanguageId());
+	});
+});
