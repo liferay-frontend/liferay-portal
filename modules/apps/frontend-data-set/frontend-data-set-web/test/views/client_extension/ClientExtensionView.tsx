@@ -350,3 +350,362 @@ describe('ClientExtensionView', () => {
 		});
 	});
 });
+
+describe('ClientExtensionView page loading', () => {
+	const PAGE = {
+		items: [{id: 3, name: 'Sample3'}],
+		lastPage: 2,
+		page: 2,
+		totalCount: 3,
+	};
+
+	const renderPageView = ({
+		requestPage,
+	}: {
+		requestPage?: (
+			page: number,
+			signal?: AbortSignal,
+			pageSize?: number
+		) => Promise<typeof PAGE>;
+	}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		const getElement = (items: typeof ITEMS) => (
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						loadData: jest.fn(),
+						requestPage,
+						selectedItemsKey: 'id',
+						selectedItemsValue: [],
+						total: 3,
+					} as any
+				}
+			>
+				<ClientExtensionView
+					items={items}
+					onItemSelectionChange={jest.fn()}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const {rerender} = render(getElement(ITEMS));
+
+		return {
+			rerenderWithItems: (items: typeof ITEMS) =>
+				rerender(getElement(items)),
+			update,
+			visualizationMode,
+		};
+	};
+
+	const getLastArgs = (update: jest.Mock): FDSVisualizationModeArgs =>
+		update.mock.calls[update.mock.calls.length - 1][0];
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
+	it('tells the client extension how many items the data set matches', () => {
+		const {update} = renderPageView({});
+
+		expect(getLastArgs(update).total).toBe(3);
+	});
+
+	it('lets the client extension load a page without changing the items', async () => {
+		const requestPage = jest.fn().mockResolvedValue(PAGE);
+
+		const {update} = renderPageView({requestPage});
+
+		const page = await getLastArgs(update).loadPage(2);
+
+		expect(requestPage).toHaveBeenCalledWith(2, undefined, undefined);
+		expect(page).toEqual({
+			items: PAGE.items,
+			lastPage: 2,
+			page: 2,
+			total: 3,
+		});
+		expect(getLastArgs(update).items).toEqual(ITEMS);
+	});
+
+	it('lets the client extension ask for a page size of its own', async () => {
+		const requestPage = jest.fn().mockResolvedValue(PAGE);
+
+		const {update} = renderPageView({requestPage});
+
+		await getLastArgs(update).loadPage(1, {pageSize: 100});
+
+		expect(requestPage).toHaveBeenCalledWith(1, undefined, 100);
+	});
+
+	it('rejects when the data set cannot load pages', async () => {
+		const {update} = renderPageView({});
+
+		await expect(getLastArgs(update).loadPage(2)).rejects.toThrow();
+	});
+
+	it('rejects when the page request fails', async () => {
+		const {update} = renderPageView({
+			requestPage: jest.fn().mockRejectedValue(new Error('Failed')),
+		});
+
+		await expect(getLastArgs(update).loadPage(2)).rejects.toThrow('Failed');
+	});
+
+	it('keeps the same instance when the items change', () => {
+		const {rerenderWithItems, visualizationMode} = renderPageView({
+			requestPage: jest.fn().mockResolvedValue(PAGE),
+		});
+
+		rerenderWithItems([...ITEMS, {id: 3, name: 'Sample3'}]);
+
+		expect(visualizationMode).toHaveBeenCalledTimes(1);
+		expect(destroy).not.toHaveBeenCalled();
+	});
+});
+
+describe('ClientExtensionView item updates and actions', () => {
+	const UPDATABLE_ITEM = {
+		actions: {update: {href: '/o/items/1', method: 'PATCH'}},
+		id: 1,
+		name: 'Sample1',
+	};
+
+	const READ_ONLY_ITEM = {actions: {}, id: 2, name: 'Sample2'};
+
+	const onClick = jest.fn();
+
+	const renderItemsView = ({
+		patchItem = jest.fn(),
+	}: {
+		patchItem?: jest.Mock;
+	} = {}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		render(
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						itemsActions: [
+							{icon: 'pencil', label: 'Edit', onClick},
+							{
+								items: [
+									{
+										icon: 'trash',
+										isVisible: (item: any) => item.id === 1,
+										label: 'Delete',
+									},
+								],
+								label: 'More',
+								type: 'group',
+							},
+						],
+						loadData: jest.fn(),
+						onActionDropdownItemClick: jest.fn(),
+						patchItem,
+						selectedItemsKey: 'id',
+						selectedItemsValue: [],
+					} as any
+				}
+			>
+				<ClientExtensionView
+					items={[UPDATABLE_ITEM, READ_ONLY_ITEM]}
+					onItemSelectionChange={jest.fn()}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const args: FDSVisualizationModeArgs =
+			update.mock.calls[update.mock.calls.length - 1][0];
+
+		return args;
+	};
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+	});
+
+	it('tells which items the user can update', () => {
+		const args = renderItemsView();
+
+		expect(args.canUpdateItem(UPDATABLE_ITEM)).toBe(true);
+		expect(args.canUpdateItem(READ_ONLY_ITEM)).toBe(false);
+	});
+
+	it('updates an item through the data set and resolves with its result', async () => {
+		const patchItem = jest
+			.fn()
+			.mockResolvedValue({...UPDATABLE_ITEM, name: 'Renamed'});
+
+		const args = renderItemsView({patchItem});
+
+		await expect(
+			args.updateItem(UPDATABLE_ITEM, {name: 'Renamed'})
+		).resolves.toEqual({...UPDATABLE_ITEM, name: 'Renamed'});
+
+		expect(patchItem).toHaveBeenCalledWith(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			undefined
+		);
+	});
+
+	it('lets the client extension update an item silently', async () => {
+		const patchItem = jest.fn().mockResolvedValue(UPDATABLE_ITEM);
+
+		const args = renderItemsView({patchItem});
+
+		await args.updateItem(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			{silent: true}
+		);
+
+		expect(patchItem).toHaveBeenCalledWith(
+			UPDATABLE_ITEM,
+			{name: 'Renamed'},
+			{silent: true}
+		);
+	});
+
+	it('rejects when the data set cannot update the item', async () => {
+		const args = renderItemsView({
+			patchItem: jest.fn().mockRejectedValue(new Error('Failed')),
+		});
+
+		await expect(
+			args.updateItem(READ_ONLY_ITEM, {name: 'Renamed'})
+		).rejects.toThrow('Failed');
+	});
+
+	it('lists the actions of an item as a flat list, without the ones hidden for it', () => {
+		const args = renderItemsView();
+
+		expect(
+			args
+				.getItemActions(UPDATABLE_ITEM)
+				.map(({icon, label}) => ({icon, label}))
+		).toEqual([
+			{icon: 'pencil', label: 'Edit'},
+			{icon: 'trash', label: 'Delete'},
+		]);
+
+		expect(
+			args.getItemActions(READ_ONLY_ITEM).map(({label}) => label)
+		).toEqual(['Edit']);
+	});
+
+	it('runs an action for its item', () => {
+		const args = renderItemsView();
+
+		args.getItemActions(UPDATABLE_ITEM)[0].execute();
+
+		expect(onClick).toHaveBeenCalledWith(
+			expect.objectContaining({itemData: UPDATABLE_ITEM})
+		);
+	});
+});
+
+describe('ClientExtensionView item identity, values and configuration', () => {
+	const renderArgsView = ({
+		config,
+		selectable = true,
+		selectedItemsValue = [],
+	}: {
+		config?: Record<string, unknown>;
+		selectable?: boolean;
+		selectedItemsValue?: Array<unknown>;
+	} = {}) => {
+		const update = jest.fn();
+		const visualizationMode = jest.fn(() => ({destroy, update}));
+
+		const ClientExtensionView = getClientExtensionViewComponent(
+			visualizationMode,
+			`default from ${MODULE_URL}`
+		);
+
+		render(
+			<FrontendDataSetContext.Provider
+				value={
+					{
+						loadData: jest.fn(),
+						selectable,
+						selectedItemsKey: 'id',
+						selectedItemsValue,
+						selectionType: 'multiple',
+					} as any
+				}
+			>
+				<ClientExtensionView
+					config={config}
+					items={[]}
+					onItemSelectionChange={jest.fn()}
+					schema={{
+						owner: 'author.name',
+						title: 'title',
+					}}
+				/>
+			</FrontendDataSetContext.Provider>
+		);
+
+		const args: FDSVisualizationModeArgs =
+			update.mock.calls[update.mock.calls.length - 1][0];
+
+		return args;
+	};
+
+	it('gives the key of an item even when the items cannot be selected', () => {
+		const args = renderArgsView({selectable: false});
+
+		expect(args.selection).toBeUndefined();
+		expect(args.getItemKey({id: 7})).toBe(7);
+	});
+
+	it('tells which items are selected', () => {
+		const args = renderArgsView({selectedItemsValue: [1, '2']});
+
+		expect(args.selection?.isSelected({id: 1})).toBe(true);
+		expect(args.selection?.isSelected({id: 2})).toBe(true);
+		expect(args.selection?.isSelected({id: 3})).toBe(false);
+	});
+
+	it('reads the value of a part of the schema, nested or localized', () => {
+		const args = renderArgsView();
+
+		expect(
+			args.getItemValue(
+				{
+					author: {name: 'Ana'},
+					title: 'Hello',
+				},
+				'owner'
+			)
+		).toBe('Ana');
+
+		expect(args.getItemValue({title: 'Hello'}, 'title')).toBe('Hello');
+		expect(args.getItemValue({title: 'Hello'}, 'unmapped')).toBeUndefined();
+		expect(args.getItemValue({}, 'owner')).toBeUndefined();
+	});
+
+	it('hands the configuration and the language of the user', () => {
+		const config = {columns: ['Todo', 'Done']};
+
+		const args = renderArgsView({config});
+
+		expect(args.config).toBe(config);
+		expect(args.locale).toBe(Liferay.ThemeDisplay.getBCP47LanguageId());
+	});
+});
