@@ -31,7 +31,7 @@ function List({
 	);
 }
 
-export function Bar<T>({
+export function Bar<T extends Record<string, any> | string | number>({
 	children,
 	displayType = 'dark',
 	items,

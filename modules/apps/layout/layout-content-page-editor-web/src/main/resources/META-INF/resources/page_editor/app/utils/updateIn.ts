@@ -21,12 +21,12 @@ export function updateIn<T extends Record<string, any> | any[]>(
 			? ([...nextObjectOrArray] as T)
 			: ({...nextObjectOrArray} as T);
 
-		nextObjectOrArray[nextKey] = updateIn<T[keyof T]>(
-			(nextObjectOrArray[nextKey] || {}) as T[keyof T],
+		nextObjectOrArray[nextKey] = updateIn(
+			(nextObjectOrArray[nextKey] || {}) as Record<string, any> | any[],
 			keyPath.slice(1),
 			updater,
 			defaultValue
-		);
+		) as T[keyof T];
 	}
 	else {
 		const nextValue =

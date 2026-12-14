@@ -30,4 +30,4 @@ export type Immutable<T> = T extends Builtin
 								? Promise<Immutable<U>>
 								: T extends {}
 									? {readonly [K in keyof T]: Immutable<T[K]>}
-									: Readonly<T>;
+									: T;
