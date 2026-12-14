@@ -91,7 +91,7 @@ export function getSelectedTools(
 }
 
 export function isToolOfToolSet(
-	key: string | number,
+	key: bigint | number | string,
 	toolSetName: string
 ): boolean {
 	return String(key).startsWith(`${toolSetName}${TOOL_ID_SEPARATOR}`);

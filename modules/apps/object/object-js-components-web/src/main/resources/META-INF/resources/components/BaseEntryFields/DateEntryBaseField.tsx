@@ -25,7 +25,6 @@ export function DateEntryBaseField({
 	label,
 	locale = Liferay.ThemeDisplay.getDefaultLanguageId(),
 	onChange,
-	placeholder,
 	required,
 	type,
 	value,
@@ -37,7 +36,6 @@ export function DateEntryBaseField({
 			label={label}
 			locale={locale}
 			onChange={onChange}
-			placeholder={placeholder}
 			required={required}
 			type={type}
 			value={value}
