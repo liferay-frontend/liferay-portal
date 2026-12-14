@@ -38,8 +38,8 @@ export default function ContentSelector({
 	name,
 	onChange,
 	pageTreeModalConfiguration,
-	process = 'export',
 	portletDataHandlerSections,
+	process = 'export',
 	showDeletions,
 }: ContentSelectorProps) {
 	const errorId = errorMessage ? `${name}-error-message` : undefined;

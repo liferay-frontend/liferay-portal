@@ -71,14 +71,14 @@ export function FieldSet({
 	customComponentModule,
 	description,
 	embedInCollapsableSection = true,
-	fragmentEntryLinks,
-	selectedViewportSize,
-	isCustomStylesFieldSet = false,
 	fields,
+	fragmentEntryLinks,
+	isCustomStylesFieldSet = false,
 	item = {},
 	label,
 	languageId,
 	onValueSelect,
+	selectedViewportSize,
 	values,
 }) {
 	const availableFields = getAvailableFields(

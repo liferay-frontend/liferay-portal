@@ -178,8 +178,8 @@ function EditSXPElementForm({
 	initialTitle = '',
 	predefinedVariables = [],
 	readOnly,
-	type,
 	sxpElementId,
+	type,
 }) {
 	const {defaultLocale, redirectURL} = useContext(ThemeContext);
 

@@ -27,7 +27,7 @@ const ResultsBar = ({children}) => {
 	);
 };
 
-const Clear = ({filters = [], filterKeys = [], withoutRouteParams}) => {
+const Clear = ({filterKeys = [], filters = [], withoutRouteParams}) => {
 	const {dispatch, filterState} = useFilter({withoutRouteParams});
 	const {location, navigate, path, routeParams} = useRouter();
 

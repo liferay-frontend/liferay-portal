@@ -98,8 +98,8 @@ export interface IDataSetSectionProps {
 
 const DataSet = ({
 	backURL,
-	dataSetERC,
 	cellClientExtensionRenderers,
+	dataSetERC,
 	fdsViewId,
 	filterClientExtensionRenderers,
 	learnResources,

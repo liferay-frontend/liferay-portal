@@ -28,8 +28,8 @@ function Body({
 	creator,
 	dateCompletion,
 	dateCreated,
-	setRetry,
 	id,
+	setRetry,
 	slaResults = [],
 	taskNames = [],
 }) {

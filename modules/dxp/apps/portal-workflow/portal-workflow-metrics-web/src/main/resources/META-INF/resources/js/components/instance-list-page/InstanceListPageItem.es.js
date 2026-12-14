@@ -205,7 +205,7 @@ function Item({isAdmin, totalCount, ...instance}) {
 function QuickActionMenu({disabled, instance, setShowInstanceTrackerModal}) {
 	const {openModal, setSingleTransition} = useContext(ModalContext);
 	const {setSelectedItems} = useContext(InstanceListContext);
-	const {transitions = [], taskNames = []} = instance;
+	const {taskNames = [], transitions = []} = instance;
 
 	const handleClick = (bulkModal, singleModal) => {
 		openModal(taskNames.length > 1 ? bulkModal : singleModal);

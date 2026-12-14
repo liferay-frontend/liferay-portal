@@ -160,11 +160,11 @@ type Props<T> = {
 };
 
 export function OverlayMask<T extends HTMLElement>({
-	defaultBounds = initialBounds,
 	bounds,
 	children,
-	onClick,
+	defaultBounds = initialBounds,
 	onBoundsChange,
+	onClick,
 	padding = 10,
 	visible = false,
 }: Props<T>) {

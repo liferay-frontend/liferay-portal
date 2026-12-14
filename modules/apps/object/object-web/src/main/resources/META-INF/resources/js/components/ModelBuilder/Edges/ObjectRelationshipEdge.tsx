@@ -76,10 +76,10 @@ export interface BaseObjectRepationShipEdgeProps {
 }
 
 export default function ObjectRelationshipEdge({
-	edgePath,
+	data,
 	edgeCenterX,
 	edgeCenterY,
-	data,
+	edgePath,
 	id: edgeId,
 	reverseEdgePath,
 	style = {},

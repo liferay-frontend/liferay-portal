@@ -164,10 +164,10 @@ export default function CardList({data, displayChartAsTable, fields}) {
 		const newData =
 			data[field.parentFieldName]?.[field.name] ?? data[field.name] ?? {};
 		const {
-			values = {},
 			structure = {},
 			summary = {},
 			totalEntries,
+			values = {},
 		} = newData;
 		const sumTotalValues = sumTotalEntries(values);
 

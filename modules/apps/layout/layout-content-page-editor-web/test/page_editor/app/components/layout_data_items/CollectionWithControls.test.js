@@ -31,11 +31,11 @@ jest.mock(
 );
 
 const renderCollection = ({
-	isActive = true,
 	collectionConfig = {styles: {}},
-	viewportSize = VIEWPORT_SIZES.desktop,
-	lockedSegment = false,
 	hasUpdatePermission = true,
+	isActive = true,
+	lockedSegment = false,
+	viewportSize = VIEWPORT_SIZES.desktop,
 } = {}) => {
 	const collection = {
 		children: [],

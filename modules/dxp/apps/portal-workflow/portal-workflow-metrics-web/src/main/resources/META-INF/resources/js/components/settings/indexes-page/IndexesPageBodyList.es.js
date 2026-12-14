@@ -51,8 +51,8 @@ function Item({
 }
 
 function List({
-	indexes = [],
 	getReindexStatus,
+	indexes = [],
 	isReindexing,
 	label,
 	...otherProps

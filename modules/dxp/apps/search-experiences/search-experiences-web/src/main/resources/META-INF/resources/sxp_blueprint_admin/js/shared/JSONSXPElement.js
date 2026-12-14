@@ -21,7 +21,6 @@ import JSONInput from './sxp_element/JSONInput';
 
 function JSONSXPElement({
 	collapseAll,
-	sxpElement,
 	error = {},
 	id,
 	index,
@@ -31,6 +30,7 @@ function JSONSXPElement({
 	readOnly,
 	setFieldTouched = () => {},
 	setFieldValue = () => {},
+	sxpElement,
 	touched = {},
 	uiConfigurationValues = {},
 }) {

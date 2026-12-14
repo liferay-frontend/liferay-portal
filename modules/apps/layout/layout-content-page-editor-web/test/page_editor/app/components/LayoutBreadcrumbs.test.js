@@ -37,9 +37,9 @@ const AutoSelect = ({itemId, multiSelect = null}) => {
 };
 
 const renderComponent = ({
-	multiSelect = null,
-	initialActiveItemIds = [],
 	activeItemId,
+	initialActiveItemIds = [],
+	multiSelect = null,
 }) => {
 	return render(
 		<StoreMother.Component

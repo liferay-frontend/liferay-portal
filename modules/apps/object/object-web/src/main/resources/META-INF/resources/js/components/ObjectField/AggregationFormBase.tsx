@@ -62,13 +62,13 @@ const aggregationFunctions = [
 export function AggregationFormBase({
 	creationLanguageId2,
 	disabled,
-	errors,
 	editingObjectField,
+	errors,
+	objectDefinitionExternalReferenceCode,
+	objectFieldSettings = [],
 	onAggregationFilterChange,
 	onObjectRelationshipChange,
 	onSubmit,
-	objectDefinitionExternalReferenceCode,
-	objectFieldSettings = [],
 	setValues,
 	values,
 }: AggregationFormBaseProps) {

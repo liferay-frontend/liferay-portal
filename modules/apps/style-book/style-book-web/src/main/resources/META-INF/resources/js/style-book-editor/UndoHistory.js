@@ -130,7 +130,7 @@ const Overlay = () => {
 		></div>
 	);
 };
-const History = ({actions = [], type, onHistoryItemClick}) => {
+const History = ({actions = [], onHistoryItemClick, type}) => {
 	const isSelectedAction = (index) => type === UNDO_TYPES.undo && index === 0;
 
 	const actionList =

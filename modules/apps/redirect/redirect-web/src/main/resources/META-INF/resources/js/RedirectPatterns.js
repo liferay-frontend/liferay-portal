@@ -172,11 +172,11 @@ const PatternField = ({
 const RedirectPattern = ({
 	actionUrl,
 	description = Liferay.Language.get('redirect-patterns-description'),
+	isStagingEnvironment,
 	patterns: initialPatternsList,
 	portletNamespace,
 	strings,
 	userAgents,
-	isStagingEnvironment,
 }) => {
 	const emptyRow = () => ({
 		destinationURL: '',

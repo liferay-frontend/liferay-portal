@@ -206,9 +206,9 @@ export default function propsTransformer({portletNamespace, ...otherProps}) {
 			const {
 				action,
 				dialogTitle,
+				multiple,
 				selectEventName,
 				selectItemURL,
-				multiple,
 				size = DEFAULT_VALUES.size,
 			} = data;
 

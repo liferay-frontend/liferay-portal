@@ -626,13 +626,13 @@ const CodeMirrorEditor = React.forwardRef(
 	(
 		{
 			autocompleteSchema,
-			folded = false,
 			foldInitializationDelay = 0,
+			folded = false,
 			lineWrapping = true,
-			onChange = () => {},
 			mode = 'json',
-			value = '',
+			onChange = () => {},
 			readOnly = false,
+			value = '',
 		},
 		ref
 	) => {

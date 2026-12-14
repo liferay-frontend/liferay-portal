@@ -216,9 +216,9 @@ export const Table = React.forwardRef(
 	(
 		{
 			alwaysVisibleColumns = new Set(),
-			columnsVisibility = true,
 			children,
 			className,
+			columnsVisibility = true,
 			defaultExpandedKeys = defaultSet,
 			defaultSort,
 			defaultVisibleColumns = new Map(),
@@ -227,14 +227,14 @@ export const Table = React.forwardRef(
 			expanderColumnKey,
 			itemIdKey = 'id',
 			messages: externalMessages,
-			visibleColumns: externalVisibleColumns,
+			nestedKey,
 			onExpandedChange,
-			onVisibleColumnsChange,
 			onLoadMore,
 			onSortChange,
+			onVisibleColumnsChange,
 			size,
 			sort: externalSort,
-			nestedKey,
+			visibleColumns: externalVisibleColumns,
 			...otherProps
 		}: IProps,
 		outRef: React.Ref<HTMLTableElement>

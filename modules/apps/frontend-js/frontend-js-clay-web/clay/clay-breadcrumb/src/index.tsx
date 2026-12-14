@@ -61,12 +61,13 @@ function Breadcrumb({
 		open: 'See full nested',
 	},
 
+	className,
+
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	ellipsisBuffer = 1,
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	ellipsisProps = {},
-	className,
 	items,
 	spritemap,
 	...otherProps

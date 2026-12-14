@@ -31,8 +31,8 @@ class MBPortlet {
 		strings = {
 			confirmDiscardImages: CONFIRM_DISCARD_IMAGES,
 		},
-		viewTrashAttachmentsURL,
 		trashEnabled,
+		viewTrashAttachmentsURL,
 	}) {
 		this._namespace = namespace;
 		this._constants = constants;

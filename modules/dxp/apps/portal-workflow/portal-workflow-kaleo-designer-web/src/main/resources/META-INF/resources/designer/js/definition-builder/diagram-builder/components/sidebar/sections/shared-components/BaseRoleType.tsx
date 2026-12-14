@@ -100,12 +100,12 @@ export function BaseRoleType({
 	identifier,
 	index,
 	inputLabel,
+	notificationIndex,
 	roleName,
 	roleType = '',
 	sectionsLength,
 	setErrors,
 	setSections,
-	notificationIndex,
 	updateSelectedItem = () => {},
 }: BaseRoleTypeProps) {
 	const {accountEntryId} = useContext(DefinitionBuilderContext);

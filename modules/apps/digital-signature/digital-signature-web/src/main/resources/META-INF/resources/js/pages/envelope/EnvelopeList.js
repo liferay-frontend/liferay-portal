@@ -147,13 +147,13 @@ const EnvelopeList = () => {
 				filters={FILTERS}
 			>
 				{({
-					envelopeId,
-					emailSubject,
-					name = Liferay.Language.get('untitled-envelope'),
 					createdLocalDateTime,
+					emailSubject,
+					envelopeId,
+					name = Liferay.Language.get('untitled-envelope'),
+					recipients: {signers = []},
 					senderEmailAddress,
 					status,
-					recipients: {signers = []},
 				}) => ({
 					createdLocalDateTime: toDateFromNow(createdLocalDateTime),
 					emailSubject,

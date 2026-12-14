@@ -121,14 +121,13 @@ function getFailedReindexBackgroundTasksCount(htmlDocument, portletNamespace) {
 }
 
 function IndexActions({
+	concurrentModeSupported = true,
 	controlMenuCategoryKey,
+	indexReindexersMap = {},
 	indexersMap = {},
 	initialCompanyIds,
 	initialExecutionMode,
 	initialScope,
-	concurrentModeSupported = true,
-	virtualInstances = [],
-	indexReindexersMap = {},
 	omniadmin,
 	portletNamespace,
 	redirectURL = '',
@@ -138,6 +137,7 @@ function IndexActions({
 		isLowOnDiskSpace: false,
 		usedDiskSpace: 0,
 	},
+	virtualInstances = [],
 }) {
 	const [backgroundTaskMap, setBackgroundTaskMap] = useState({});
 	const [executionMode, setExecutionMode] = useState(

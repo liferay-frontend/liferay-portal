@@ -270,9 +270,9 @@ export const MultiSelect = React.forwardRef(function MultiSelectInner<
 >(
 	{
 		active: externalActive,
-		allowsCustomLabel = true,
-		allowDuplicateValues = true,
 		alignmentByViewport,
+		allowDuplicateValues = true,
+		allowsCustomLabel = true,
 		children,
 		clearAllTitle = 'Clear All',
 		closeButtonAriaLabel = 'Remove {0}',
@@ -289,12 +289,12 @@ export const MultiSelect = React.forwardRef(function MultiSelectInner<
 		isValid = true,
 		items: externalItems,
 		liveRegion,
+		loadingState,
 		locator = {
 			id: 'key',
 			label: 'label',
 			value: 'value',
 		},
-		loadingState,
 		menuRenderer: MenuRenderer,
 		messages = {
 			hotkeys: 'Press backspace to delete the current row.',

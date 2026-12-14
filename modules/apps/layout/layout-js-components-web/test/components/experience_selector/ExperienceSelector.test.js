@@ -49,8 +49,8 @@ jest.mock('frontend-js-web', () => ({
 }));
 
 const renderComponent = ({
-	displayType = 'light',
 	disabled,
+	displayType = 'light',
 	onChangeExperience,
 	segmentsExperiences = mockSegments.segmentsExperiences,
 	selectedSegmentsExperience = mockSegments.selectedSegmentsExperience,

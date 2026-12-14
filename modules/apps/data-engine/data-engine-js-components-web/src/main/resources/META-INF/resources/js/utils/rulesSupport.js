@@ -334,7 +334,7 @@ const isOperandValid = (operand) =>
 
 export function isConditionsValid(conditions) {
 	return conditions
-		.map(({operator, operands: [left, right]}) => {
+		.map(({operands: [left, right], operator}) => {
 			if (['is-empty', 'not-is-empty'].includes(operator)) {
 				return isOperandValid(left);
 			}

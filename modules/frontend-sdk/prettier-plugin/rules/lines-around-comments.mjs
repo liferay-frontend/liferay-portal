@@ -5,9 +5,9 @@
 
 export function linesAroundComments(formattedText, ast, parserName, options) {
 	const {
-		commentIgnorePatterns = [],
 		commentIgnoreAfterPatterns = [],
 		commentIgnoreBeforePatterns = [],
+		commentIgnorePatterns = [],
 	} = options;
 
 	const totalLines = ast.loc.end.line;

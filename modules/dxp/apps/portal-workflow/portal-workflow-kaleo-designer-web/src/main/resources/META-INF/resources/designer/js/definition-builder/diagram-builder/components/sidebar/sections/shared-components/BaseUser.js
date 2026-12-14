@@ -14,16 +14,16 @@ import {contextUrl} from '../../../../../constants';
 import {HEADERS, userBaseURL} from '../../../../../util/fetchUtil';
 
 const BaseUser = ({
-	errors,
 	emailAddress = '',
+	errors,
 	identifier,
 	index,
 	notificationIndex,
 	reassignment,
 	screenName = '',
 	sectionsLength,
-	setSections,
 	setErrors,
+	setSections,
 	updateSelectedItem = () => {},
 	userId = null,
 }) => {

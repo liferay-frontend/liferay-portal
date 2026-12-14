@@ -138,8 +138,8 @@ export class DataSetManagerApiHelpers extends ApiHelpers {
 		label_i18n = {en_US: 'Default Creation Action'},
 		modalSize = EModalActionVariant.FULL_SCREEN,
 		permissionKey,
-		title_i18n,
 		target = ECreationActionTarget.LINK,
+		title_i18n,
 		url = liferayConfig.environment.baseUrl,
 	}: {
 		active?: boolean;
@@ -305,8 +305,8 @@ export class DataSetManagerApiHelpers extends ApiHelpers {
 		permissionKey,
 		requestBody = '{}',
 		successMessage_i18n,
-		title_i18n,
 		target = EItemActionTarget.LINK,
+		title_i18n,
 		url = liferayConfig.environment.baseUrl,
 	}: {
 		active?: boolean;

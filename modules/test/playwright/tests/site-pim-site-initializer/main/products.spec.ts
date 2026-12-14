@@ -25,8 +25,8 @@ const test = mergeTests(
 
 async function addProduct({
 	productPage,
-	productsPage,
 	productTitle = getRandomString(),
+	productsPage,
 	spaceName,
 }) {
 	await productsPage.openNewProductEditor(spaceName);

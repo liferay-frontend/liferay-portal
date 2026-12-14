@@ -314,10 +314,10 @@ function TreeViewGroup({
 
 function MoveCategoryTreeView({
 	itemData,
-	tree = [],
 	loadData,
 	onChangeTree,
 	onClose,
+	tree = [],
 }: any) {
 	const [activeItem, setActiveItem] = useState<string | null>(null);
 	const [selectedVocabulary, setSelectedVocabulary] = useState('');

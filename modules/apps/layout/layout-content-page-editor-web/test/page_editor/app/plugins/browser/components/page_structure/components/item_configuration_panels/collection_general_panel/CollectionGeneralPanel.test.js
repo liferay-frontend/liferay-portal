@@ -100,8 +100,8 @@ const DEFAULT_ITEM_CONFIG = {
 };
 
 const renderComponent = ({
-	itemConfig = {},
 	fragmentEntryLinks = {},
+	itemConfig = {},
 	itemId = '0',
 	layoutData = {},
 	selectedViewportSize = 'desktop',

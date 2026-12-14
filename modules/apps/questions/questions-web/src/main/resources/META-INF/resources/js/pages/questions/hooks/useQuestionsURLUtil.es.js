@@ -17,9 +17,9 @@ const useQuestionsURLUtil = ({context, history, params}) => {
 			page,
 			pageSize,
 			search,
+			selectedTags = [],
 			sortBy = '',
 			taggedWith = '',
-			selectedTags = [],
 		} = params;
 		const searchParams = new URLSearchParams();
 

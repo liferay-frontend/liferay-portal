@@ -329,7 +329,7 @@ export function Conditions({
 				title={name}
 			/>
 
-			{conditions.map(({operator, operands: [left, right]}, index) => (
+			{conditions.map(({operands: [left, right], operator}, index) => (
 				<Timeline.Item key={index}>
 					<Timeline.Panel expression={expression}>
 						<FieldLeft

@@ -14,9 +14,9 @@ const PaginationBar = ({
 	page,
 	pageBuffer,
 	pageSize,
-	totalCount,
 	setPage = () => {},
 	setPageSize = () => {},
+	totalCount,
 	withoutRouting,
 }) => {
 	const {deltaValues} = useContext(AppContext);

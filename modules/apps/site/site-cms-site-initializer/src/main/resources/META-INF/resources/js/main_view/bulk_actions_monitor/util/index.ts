@@ -96,7 +96,6 @@ export function composeCreateTaskDTO(
 		bulkActionItems: items.map(
 			({
 				className,
-				id,
 				embedded: {
 					externalReferenceCode: embeddedExternalReferenceCode,
 					file,
@@ -105,6 +104,7 @@ export function composeCreateTaskDTO(
 				} = {} as IAssetObjectEntry,
 				entryClassName,
 				externalReferenceCode,
+				id,
 			}: any) => {
 				const itemsTransformed = {
 					classExternalReferenceCode:

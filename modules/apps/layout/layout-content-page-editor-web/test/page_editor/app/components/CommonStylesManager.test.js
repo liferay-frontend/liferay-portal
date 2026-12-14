@@ -78,8 +78,8 @@ const ITEM_ID = 'ITEM_ID';
 const MASTER_ITEM_ID = 'ITEM_ID';
 
 const renderCommonStylesManager = ({
-	selectedViewportSize = VIEWPORT_SIZES.desktop,
 	editableValues = {},
+	selectedViewportSize = VIEWPORT_SIZES.desktop,
 } = {}) => {
 	return render(
 		<StoreAPIContextProvider

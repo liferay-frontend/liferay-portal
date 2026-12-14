@@ -23,8 +23,8 @@ export function CommonStyles({
 	className,
 	commonStylesValues,
 	embedInCollapsableSection = true,
-	role = COMMON_STYLES_ROLES.styles,
 	item,
+	role = COMMON_STYLES_ROLES.styles,
 }) {
 	const dispatch = useDispatch();
 	const selectedViewportSize = useSelector(

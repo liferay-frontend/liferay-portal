@@ -67,8 +67,8 @@ export function Header({
 		backAriaLabel: 'Go back.',
 		closeAriaLabel: 'Close the side panel.',
 	},
-	sticky,
 	onBack,
+	sticky,
 }: Props) {
 	const {onOpenChange} = useSidePanel();
 

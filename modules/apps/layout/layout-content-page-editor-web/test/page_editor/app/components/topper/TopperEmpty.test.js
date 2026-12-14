@@ -18,8 +18,8 @@ import {ControlsProvider} from '../../../../../src/main/resources/META-INF/resou
 import {StoreAPIContextProvider} from '../../../../../src/main/resources/META-INF/resources/page_editor/app/contexts/StoreContext';
 
 const renderTopperEmpty = ({
-	itemType = LAYOUT_DATA_ITEM_TYPES.row,
 	hasUpdatePermissions = true,
+	itemType = LAYOUT_DATA_ITEM_TYPES.row,
 	lockedExperience = false,
 } = {}) => {
 	const row = {

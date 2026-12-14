@@ -52,7 +52,7 @@ function getCollectionItem() {
 	};
 }
 
-function getContainer({itemId = IDS.container, children = []} = {}) {
+function getContainer({children = [], itemId = IDS.container} = {}) {
 	return {
 		children,
 		config: {},

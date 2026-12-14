@@ -11,12 +11,12 @@ import getCN from 'classnames';
 import React, {useEffect, useState} from 'react';
 
 function FieldsInput({
-	index,
-	onChange,
-	isRequired = false,
 	fields = [],
-	touched,
+	index,
+	isRequired = false,
 	onBlur,
+	onChange,
+	touched,
 }) {
 	const [value, setValue] = useState('');
 	const [items, setItems] = useState(

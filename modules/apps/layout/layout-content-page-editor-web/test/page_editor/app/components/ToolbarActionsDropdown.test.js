@@ -89,8 +89,8 @@ jest.mock(
 );
 
 const renderComponent = ({
-	state = INITIAL_STATE,
 	discardDraftFormRef = React.createRef(),
+	state = INITIAL_STATE,
 } = {}) => {
 	return render(
 		<StoreMother.Component getState={() => state}>

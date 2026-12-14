@@ -59,15 +59,15 @@ const noop = () => {};
 
 const LanguageListItem = ({
 	displayName,
+	index,
 	isDefault,
-	localeId,
-	onMakeDefault,
 	isFirst = false,
 	isLast = false,
-	index,
+	localeId,
 	onItemDrop = noop,
-	onMoveUp = noop,
+	onMakeDefault,
 	onMoveDown = noop,
+	onMoveUp = noop,
 }) => {
 	const [active, setActive] = useState(false);
 	const [dropZone, setDropZone] = useState();

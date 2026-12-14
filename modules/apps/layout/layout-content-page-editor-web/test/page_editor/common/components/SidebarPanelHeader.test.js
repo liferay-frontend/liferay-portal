@@ -15,9 +15,9 @@ import StoreMother from '../../../../src/main/resources/META-INF/resources/page_
 
 const renderComponent = ({
 	dispatch = jest.fn(),
-	showCloseButton,
 	iconLeft = null,
 	iconRight = null,
+	showCloseButton,
 } = {}) =>
 	render(
 		<StoreMother.Component dispatch={dispatch}>

@@ -27,7 +27,7 @@ const ERRORS = {
 	defaultId: {background: {error: 'I am an error', value: 'error'}},
 };
 
-const renderComponent = ({handleSubmit = () => {}, errors}) => {
+const renderComponent = ({errors, handleSubmit = () => {}}) => {
 	const ref = React.createRef();
 
 	return render(
