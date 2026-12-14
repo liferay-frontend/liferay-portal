@@ -23,7 +23,7 @@
 		"@liferay/map-google-maps": "*",
 		"@liferay/map-openstreetmap": "*",
 		"@liferay/object-js-components-web": "*",
-		"ckeditor5": "49.0.0",
+		"ckeditor5": "49.2.1",
 		"classnames": "2.5.1",
 		"data-engine-js-components-web": "*",
 		"frontend-editor-ckeditor-web": "*",
