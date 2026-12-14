@@ -13,7 +13,7 @@
 		"@types/yauzl": "2.10.3",
 		"eslint-plugin-react-compiler": "19.0.0-beta-8a03594-20241020",
 		"jsdoc": "4.0.5",
-		"typescript": "4.7.4"
+		"typescript": "4.9.5"
 	},
 	"private": true,
 	"scripts": {
