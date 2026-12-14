@@ -3,7 +3,7 @@
 		"extends browserslist-config-clay"
 	],
 	"dependencies": {
-		"classnames": "2.3.1"
+		"classnames": "2.5.1"
 	},
 	"description": "ClayLoadingIndicator component",
 	"devDependencies": {

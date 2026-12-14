@@ -2,7 +2,7 @@
 	"dependencies": {
 		"@liferay/map-common": "*",
 		"frontend-js-web": "*",
-		"leaflet": "1.7.1"
+		"leaflet": "1.9.4"
 	},
 	"main": "js/index.js",
 	"name": "@liferay/map-openstreetmap",

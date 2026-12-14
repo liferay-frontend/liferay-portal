@@ -16,7 +16,7 @@
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/layout-js-components-web": "*",
 		"@liferay/marketplace-js-components-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"prop-types": "15.7.2",

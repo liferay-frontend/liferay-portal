@@ -18,7 +18,7 @@
 		"@liferay/launch-web": "*",
 		"@liferay/layout-js-components-web": "*",
 		"@liferay/template-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"data-engine-js-components-web": "*",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",

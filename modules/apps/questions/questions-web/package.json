@@ -22,19 +22,19 @@
 		"@liferay/flags-taglib": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"asset-taglib": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-editor-ckeditor-web": "*",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"graphql-hooks": "4.4.0",
 		"graphql-hooks-memcache": "2.1.1",
-		"highlight.js": "10.4.1",
+		"highlight.js": "10.7.3",
 		"history": "4.9.0",
 		"prop-types": "15.7.2",
 		"react": "18.2.0",
 		"react-dom": "18.2.0",
 		"react-helmet": "6.1.0",
-		"react-router": "7.18.4"
+		"react-router": "7.18.7"
 	},
 	"jest": {
 		"setupFiles": [

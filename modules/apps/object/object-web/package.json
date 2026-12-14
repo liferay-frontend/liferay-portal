@@ -26,7 +26,7 @@
 		"@liferay/frontend-js-codemirror-web": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/object-js-components-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"fetch-mock": "12.6.0",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",

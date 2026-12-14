@@ -13,7 +13,7 @@
 		"@clayui/panel": "^3.167.0",
 		"@clayui/toolbar": "^3.167.0",
 		"@liferay/frontend-js-react-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-editor-ckeditor-web": "*",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",

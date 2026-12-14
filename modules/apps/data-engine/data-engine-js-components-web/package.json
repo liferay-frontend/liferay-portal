@@ -15,7 +15,7 @@
 		"@clayui/table": "^3.167.0",
 		"@clayui/tabs": "^3.167.0",
 		"@liferay/frontend-js-react-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"dom-align": "1.12.2",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
@@ -24,7 +24,7 @@
 		"react-dnd": "11.1.1",
 		"react-dnd-html5-backend": "11.1.1",
 		"react-dom": "18.2.0",
-		"recharts": "2.8.0"
+		"recharts": "2.15.4"
 	},
 	"jest": {
 		"collectCoverageFrom": [

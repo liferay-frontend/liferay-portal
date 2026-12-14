@@ -7,7 +7,7 @@
 		"@liferay/frontend-js-item-selector-web": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/frontend-js-state-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"commerce-frontend-js": "*",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",

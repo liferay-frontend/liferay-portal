@@ -7,7 +7,7 @@
 		"@clayui/layout": "^3.167.0",
 		"@clayui/progress-bar": "^3.167.0",
 		"@liferay/frontend-js-react-web": "*",
-		"formik": "2.1.4",
+		"formik": "2.4.9",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"prop-types": "15.7.2",
