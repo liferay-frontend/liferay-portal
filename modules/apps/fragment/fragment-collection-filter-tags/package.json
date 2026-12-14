@@ -2,7 +2,7 @@
 	"dependencies": {
 		"@liferay/fragment-renderer-collection-filter-impl": "*",
 		"asset-taglib": "*",
-		"react": "18.2.0"
+		"react": "18.3.1"
 	},
 	"main": "js/index.tsx",
 	"name": "@liferay/fragment-collection-filter-tags",
