@@ -46,7 +46,7 @@ name = AUIUtil.getNamespace(liferayPortletRequest, liferayPortletResponse) + nam
 			<c:if test="<%= Validator.isNotNull(googleMapsDisplayContext.getGoogleMapsAPIKey()) %>">
 				apiURL +=
 					'&key=' +
-					'<%= googleMapsDisplayContext.getPlaintextGoogleMapsAPIKey() %>';
+					'<%= HtmlUtil.escapeJS(googleMapsDisplayContext.getPlaintextGoogleMapsAPIKey()) %>';
 			</c:if>
 
 			var script = document.createElement('script');
