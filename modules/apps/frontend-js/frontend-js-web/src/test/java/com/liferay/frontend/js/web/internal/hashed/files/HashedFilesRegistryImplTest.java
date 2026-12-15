@@ -9,6 +9,7 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
 import com.liferay.frontend.js.web.test.util.FrontendJSWebTestUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.CachingStrategy;
@@ -19,6 +20,8 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.SetUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.ServletContext;
@@ -27,6 +30,7 @@ import java.net.URL;
 
 import java.security.MessageDigest;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.Assert;
@@ -51,6 +55,67 @@ public class HashedFilesRegistryImplTest {
 	}
 
 	@Test
+	public void testForEachServletContextHash() throws Exception {
+		ServiceTrackerMap<String, HashedFilesRegistryImpl.DataBag>
+			serviceTrackerMap = Mockito.mock(ServiceTrackerMap.class);
+
+		String clientExtensionServletContextPath =
+			"/o/" + RandomTestUtil.randomString();
+
+		Mockito.when(
+			serviceTrackerMap.getService(clientExtensionServletContextPath)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				true, new HashMap<>(), Mockito.mock(ServletContext.class),
+				RandomTestUtil.randomString())
+		);
+
+		String servletContextHash = RandomTestUtil.randomString();
+		String servletContextName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			serviceTrackerMap.getService("/o/" + servletContextName)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				false,
+				HashMapBuilder.put(
+					"/o/" + servletContextName + "/main.css",
+					HashedFilesUtil.addHash(
+						"/o/" + servletContextName + "/main.css",
+						FrontendJSWebTestUtil.randomHashedFileHash())
+				).build(),
+				Mockito.mock(ServletContext.class), servletContextHash)
+		);
+
+		Mockito.when(
+			serviceTrackerMap.keySet()
+		).thenReturn(
+			SetUtil.fromArray(
+				clientExtensionServletContextPath, "/o/" + servletContextName)
+		);
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			new HashedFilesRegistryImpl();
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_portal",
+			_mockPortal(StringPool.BLANK, StringPool.BLANK));
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_serviceTrackerMap", serviceTrackerMap);
+
+		Map<String, String> servletContextHashes = new HashMap<>();
+
+		hashedFilesRegistryImpl.forEachServletContextHash(
+			servletContextHashes::put);
+
+		Assert.assertEquals(
+			servletContextHash, servletContextHashes.get(servletContextName));
+		Assert.assertEquals(
+			servletContextHashes.toString(), 1, servletContextHashes.size());
+	}
+
+	@Test
 	public void testGetCachingStrategy() throws Exception {
 		for (CachingStrategy cachingStrategy : CachingStrategy.values()) {
 			Assert.assertEquals(
@@ -59,6 +124,77 @@ public class HashedFilesRegistryImplTest {
 		}
 
 		_testGetCachingStrategyWhenValueIsInvalid();
+	}
+
+	@Test
+	public void testGetHash() throws Exception {
+		String clientExtensionHash =
+			FrontendJSWebTestUtil.randomClientExtensionHash();
+		String clientExtensionServletContextPath =
+			"/o/" + RandomTestUtil.randomString();
+		String hashedFileHash = FrontendJSWebTestUtil.randomHashedFileHash();
+		String servletContextPath = "/o/" + RandomTestUtil.randomString();
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			_newClientExtensionHashedFilesRegistryImpl(
+				"^.+\\.([0-9a-f]{16,64})\\.[^.]+$",
+				clientExtensionServletContextPath, servletContextPath);
+
+		// Client extension
+
+		Assert.assertEquals(
+			clientExtensionHash,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main.",
+					clientExtensionHash, ".js")));
+		Assert.assertEquals(
+			hashedFileHash,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				HashedFilesUtil.addHash(
+					clientExtensionServletContextPath + "/main.js",
+					hashedFileHash)));
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				clientExtensionServletContextPath + "/main.js"));
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main.",
+					StringUtil.toUpperCase(clientExtensionHash), ".js")));
+
+		// Invalid patterns
+
+		_assertGetHashIsNull(
+			clientExtensionHash, "[", clientExtensionServletContextPath,
+			servletContextPath);
+		_assertGetHashIsNull(
+			clientExtensionHash, "^.+\\.[0-9a-f]{16,64}\\.js$",
+			clientExtensionServletContextPath, servletContextPath);
+		_assertGetHashIsNull(
+			clientExtensionHash, StringPool.BLANK,
+			clientExtensionServletContextPath, servletContextPath);
+		_assertGetHashIsNull(
+			clientExtensionHash, null, clientExtensionServletContextPath,
+			servletContextPath);
+
+		// Other servlet context
+
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					servletContextPath, "/main.", clientExtensionHash, ".js")));
+		Assert.assertEquals(
+			hashedFileHash,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				HashedFilesUtil.addHash(
+					servletContextPath + "/main.js", hashedFileHash)));
 	}
 
 	@Test
@@ -114,6 +250,26 @@ public class HashedFilesRegistryImplTest {
 			() -> ReflectionTestUtil.invoke(
 				new HashedFilesRegistryImpl(), "_getServletContextHash",
 				new Class<?>[] {Map.class}, hashedFileURIs));
+	}
+
+	private void _assertGetHashIsNull(
+			String clientExtensionHash,
+			String clientExtensionHashedFileNamePattern,
+			String clientExtensionServletContextPath, String servletContextPath)
+		throws Exception {
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			_newClientExtensionHashedFilesRegistryImpl(
+				clientExtensionHashedFileNamePattern,
+				clientExtensionServletContextPath, servletContextPath);
+
+		Assert.assertNull(
+			clientExtensionHashedFileNamePattern,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main.",
+					clientExtensionHash, ".js")));
 	}
 
 	private CachingStrategy _getCachingStrategy(String value) throws Exception {
@@ -196,6 +352,7 @@ public class HashedFilesRegistryImplTest {
 			serviceTrackerMap.getService(servletContextPath)
 		).thenReturn(
 			new HashedFilesRegistryImpl.DataBag(
+				false,
 				HashMapBuilder.put(
 					"/main.css",
 					HashedFilesUtil.addHash(
@@ -206,6 +363,68 @@ public class HashedFilesRegistryImplTest {
 		);
 
 		return serviceTrackerMap;
+	}
+
+	private HashedFilesRegistryImpl _newClientExtensionHashedFilesRegistryImpl(
+			String clientExtensionHashedFileNamePattern,
+			String clientExtensionServletContextPath, String servletContextPath)
+		throws Exception {
+
+		FrontendJSWebUtil.clearCache();
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			new HashedFilesRegistryImpl();
+
+		ConfigurationProvider configurationProvider = Mockito.mock(
+			ConfigurationProvider.class);
+
+		FrontendCachingConfiguration frontendCachingConfiguration =
+			Mockito.mock(FrontendCachingConfiguration.class);
+
+		Mockito.when(
+			frontendCachingConfiguration.clientExtensionHashedFileNamePattern()
+		).thenReturn(
+			clientExtensionHashedFileNamePattern
+		);
+
+		Mockito.when(
+			configurationProvider.getCompanyConfiguration(
+				Mockito.eq(FrontendCachingConfiguration.class),
+				Mockito.anyLong())
+		).thenReturn(
+			frontendCachingConfiguration
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_configurationProvider",
+			configurationProvider);
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_portal",
+			_mockPortal(StringPool.BLANK, StringPool.BLANK));
+
+		ServiceTrackerMap<String, HashedFilesRegistryImpl.DataBag>
+			serviceTrackerMap = Mockito.mock(ServiceTrackerMap.class);
+
+		Mockito.when(
+			serviceTrackerMap.getService(clientExtensionServletContextPath)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				true, new HashMap<>(), Mockito.mock(ServletContext.class), null)
+		);
+
+		Mockito.when(
+			serviceTrackerMap.getService(servletContextPath)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				false, new HashMap<>(), Mockito.mock(ServletContext.class),
+				null)
+		);
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_serviceTrackerMap", serviceTrackerMap);
+
+		return hashedFilesRegistryImpl;
 	}
 
 	private HashedFilesRegistryImpl _newHashedFilesRegistryImpl(
