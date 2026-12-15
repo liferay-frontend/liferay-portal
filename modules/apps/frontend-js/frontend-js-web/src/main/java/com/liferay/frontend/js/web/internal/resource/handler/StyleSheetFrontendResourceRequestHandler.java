@@ -9,6 +9,7 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.StyleSheetFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
+import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
@@ -84,7 +85,8 @@ public class StyleSheetFrontendResourceRequestHandler
 		SortedMap<String, String> tokensSortedMap = _getTokensSortedMap(
 			httpServletRequest, url);
 
-		if ((HashedFilesUtil.getHash(requestURI) != null) &&
+		if ((_hashedFilesRegistry.getHash(httpServletRequest, requestURI) !=
+				null) &&
 			(tokensSortedMap == null)) {
 
 			immutable = true;
@@ -112,21 +114,30 @@ public class StyleSheetFrontendResourceRequestHandler
 		}
 
 		return new StyleSheetFrontendResource(
-			_getETag(url, tokensSortedMap), immutable, maxAge, sendNoCache,
-			tokensSortedMap, url);
+			_getETag(httpServletRequest, requestURI, tokensSortedMap, url),
+			immutable, maxAge, sendNoCache, tokensSortedMap, url);
 	}
 
 	private String _getETag(
-		URL url, SortedMap<String, String> tokensSortedMap) {
+		HttpServletRequest httpServletRequest, String requestURI,
+		SortedMap<String, String> tokensSortedMap, URL url) {
 
 		String eTag = HashedFilesUtil.getHash(url.getFile());
 
 		if (eTag == null) {
-			return null;
+			eTag = _hashedFilesRegistry.getHash(httpServletRequest, requestURI);
 		}
 
 		if (tokensSortedMap == null) {
+			if (eTag == null) {
+				eTag = FrontendResourceUtil.getLastModifiedETag(url);
+			}
+
 			return eTag;
+		}
+
+		if (eTag == null) {
+			return null;
 		}
 
 		StringBuilder sb = new StringBuilder();

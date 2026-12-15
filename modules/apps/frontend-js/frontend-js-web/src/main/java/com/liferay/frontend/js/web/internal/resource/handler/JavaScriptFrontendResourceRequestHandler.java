@@ -9,6 +9,7 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.JavaScriptFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
+import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -98,7 +99,9 @@ public class JavaScriptFrontendResourceRequestHandler
 			resourceURI = _getBundleHashedFileResourceURI(requestURI);
 		}
 		else {
-			requestContainsHash = HashedFilesUtil.getHash(requestURI) != null;
+			requestContainsHash =
+				_hashedFilesRegistry.getHash(httpServletRequest, requestURI) !=
+					null;
 		}
 
 		if (resourceURI == null) {
@@ -114,9 +117,20 @@ public class JavaScriptFrontendResourceRequestHandler
 		ResourceBundle resourceBundle = _getResourceBundle(
 			httpServletRequest, resourceURI);
 
-		String eTag =
-			(resourceBundle == null) ? HashedFilesUtil.getHash(url.getFile()) :
-				null;
+		String eTag = null;
+
+		if (resourceBundle == null) {
+			eTag = HashedFilesUtil.getHash(url.getFile());
+
+			if (eTag == null) {
+				eTag = _hashedFilesRegistry.getHash(
+					httpServletRequest, resourceURI);
+			}
+
+			if (eTag == null) {
+				eTag = FrontendResourceUtil.getLastModifiedETag(url);
+			}
+		}
 
 		boolean immutable = false;
 

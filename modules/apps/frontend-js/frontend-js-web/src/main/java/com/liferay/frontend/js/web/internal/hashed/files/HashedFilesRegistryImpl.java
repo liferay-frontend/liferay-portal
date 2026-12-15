@@ -10,6 +10,7 @@ import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.CachingStrategy;
@@ -19,6 +20,7 @@ import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,13 +30,19 @@ import java.net.URL;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
+import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
 import org.osgi.service.component.annotations.Activate;
@@ -65,6 +73,12 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		for (String key : _serviceTrackerMap.keySet()) {
 			DataBag dataBag = _serviceTrackerMap.getService(key);
 
+			Map<String, String> hashedFileURIs = dataBag._hashedFileURIs;
+
+			if (hashedFileURIs.isEmpty()) {
+				continue;
+			}
+
 			biConsumer.accept(
 				FrontendJSWebUtil.getServletContextNameFromServletContextPath(
 					_portal, key),
@@ -84,6 +98,47 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		return CachingStrategy.fromValue(
 			frontendCachingConfiguration.cachingStrategy(),
 			CachingStrategy.DO_NOT_USE_HASHES);
+	}
+
+	@Override
+	public String getHash(
+		HttpServletRequest httpServletRequest, String fileURI) {
+
+		String hash = HashedFilesUtil.getHash(fileURI);
+
+		if (hash != null) {
+			return hash;
+		}
+
+		DataBag dataBag = _serviceTrackerMap.getService(
+			FrontendJSWebUtil.getServletContextPathFromFileURI(
+				fileURI, _portal));
+
+		if ((dataBag == null) || !dataBag._clientExtension) {
+			return null;
+		}
+
+		FrontendCachingConfiguration frontendCachingConfiguration =
+			FrontendJSWebUtil.getFrontendCachingConfiguration(
+				_portal.getCompanyId(httpServletRequest),
+				_configurationProvider);
+
+		Pattern pattern = _getPattern(
+			frontendCachingConfiguration.
+				clientExtensionHashedFileNamePattern());
+
+		if (pattern == null) {
+			return null;
+		}
+
+		Matcher matcher = pattern.matcher(
+			fileURI.substring(fileURI.lastIndexOf(CharPool.SLASH) + 1));
+
+		if (!matcher.matches() || (matcher.groupCount() < 1)) {
+			return null;
+		}
+
+		return matcher.group(1);
 	}
 
 	public String getHashedFileURI(String unhashedFileURI) {
@@ -163,14 +218,17 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 					Map<String, String> hashedFileURIs = _getHashedFileURIs(
 						servletContext);
 
-					if (hashedFileURIs.isEmpty()) {
+					boolean clientExtension = _isClientExtension(
+						serviceReference);
+
+					if (hashedFileURIs.isEmpty() && !clientExtension) {
 						_bundleContext.ungetService(serviceReference);
 
 						return null;
 					}
 
 					return new DataBag(
-						hashedFileURIs, servletContext,
+						clientExtension, hashedFileURIs, servletContext,
 						_getServletContextHash(hashedFileURIs));
 				}
 
@@ -199,14 +257,16 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 	protected static class DataBag {
 
 		protected DataBag(
-			Map<String, String> hashedFileURIs, ServletContext servletContext,
-			String servletContextHash) {
+			boolean clientExtension, Map<String, String> hashedFileURIs,
+			ServletContext servletContext, String servletContextHash) {
 
+			_clientExtension = clientExtension;
 			_hashedFileURIs = hashedFileURIs;
 			_servletContext = servletContext;
 			_servletContextHash = servletContextHash;
 		}
 
+		private final boolean _clientExtension;
 		private final Map<String, String> _hashedFileURIs;
 		private final ServletContext _servletContext;
 		private final String _servletContextHash;
@@ -289,6 +349,30 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		return hashedResourcePaths;
 	}
 
+	private Pattern _getPattern(String regex) {
+		if (Validator.isNull(regex)) {
+			return null;
+		}
+
+		return _patterns.computeIfAbsent(
+			regex,
+			key -> {
+				try {
+					return Pattern.compile(key);
+				}
+				catch (PatternSyntaxException patternSyntaxException) {
+					if (_log.isWarnEnabled()) {
+						_log.warn(
+							"Invalid client extension hashed file name " +
+								"pattern " + key,
+							patternSyntaxException);
+					}
+
+					return null;
+				}
+			});
+	}
+
 	private String _getServletContextHash(Map<String, String> hashedFileURIs) {
 		Set<String> hashesSet = new HashSet<>();
 
@@ -305,6 +389,25 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		return HashedFilesUtil.computeHash(hashesString);
 	}
 
+	private boolean _isClientExtension(
+		ServiceReference<ServletContext> serviceReference) {
+
+		Bundle bundle = serviceReference.getBundle();
+
+		if (bundle == null) {
+			return false;
+		}
+
+		Dictionary<String, String> headers = bundle.getHeaders(
+			StringPool.BLANK);
+
+		if (headers.get("Liferay-Client-Extension-Frontend") != null) {
+			return true;
+		}
+
+		return false;
+	}
+
 	private static final Log _log = LogFactoryUtil.getLog(
 		HashedFilesRegistryImpl.class);
 
@@ -312,6 +415,8 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	private final Map<String, Pattern> _patterns = new ConcurrentHashMap<>();
 
 	@Reference
 	private Portal _portal;

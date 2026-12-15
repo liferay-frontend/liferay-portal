@@ -9,6 +9,7 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.HashedFileFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
+import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesRegistry;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesUtil;
@@ -66,7 +67,9 @@ public class HashedFileFrontendResourceRequestHandler
 
 		boolean immutable = false;
 
-		if (HashedFilesUtil.getHash(requestURI) != null) {
+		if (_hashedFilesRegistry.getHash(httpServletRequest, requestURI) !=
+				null) {
+
 			immutable = true;
 		}
 
@@ -84,8 +87,24 @@ public class HashedFileFrontendResourceRequestHandler
 		}
 
 		return new HashedFileFrontendResource(
-			_contentType, HashedFilesUtil.getHash(url.getFile()), immutable,
-			maxAge, sendNoCache, url);
+			_contentType, _getETag(httpServletRequest, requestURI, url),
+			immutable, maxAge, sendNoCache, url);
+	}
+
+	private String _getETag(
+		HttpServletRequest httpServletRequest, String requestURI, URL url) {
+
+		String eTag = HashedFilesUtil.getHash(url.getFile());
+
+		if (eTag == null) {
+			eTag = _hashedFilesRegistry.getHash(httpServletRequest, requestURI);
+		}
+
+		if (eTag == null) {
+			eTag = FrontendResourceUtil.getLastModifiedETag(url);
+		}
+
+		return eTag;
 	}
 
 	private final ConfigurationProvider _configurationProvider;

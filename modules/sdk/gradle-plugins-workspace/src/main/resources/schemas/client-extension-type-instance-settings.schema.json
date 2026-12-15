@@ -2194,6 +2194,12 @@
 					"title": "Caching Strategy",
 					"type": "string"
 				},
+				"clientExtensionHashedFileNamePattern": {
+					"default": "^.+\\\\.([0-9a-f]{16,64})\\\\.[^.]+$",
+					"description": "Set the regular expression that file names of client extensions must match to be treated as hashed. Hashed files are sent with an \"immutable\" \"Cache-Control\" header. The first group of the expression must capture the hash. Files that do not match get the \"max-age\" values configured for JavaScript files and CSS style sheets.",
+					"title": "Client Extension Hashed File Name Pattern",
+					"type": "string"
+				},
 				"compressionStrategy": {
 					"default": "use-system-defaults",
 					"description": "Set the compression level of the frontend resources sent to browsers. Higher levels produce smaller responses but take more CPU time the first time each resource is compressed. Select \"Use System Defaults\" to use the compression level configured by the system administrator.",

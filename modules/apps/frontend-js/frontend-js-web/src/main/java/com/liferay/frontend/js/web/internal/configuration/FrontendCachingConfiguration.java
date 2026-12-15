@@ -39,6 +39,13 @@ public interface FrontendCachingConfiguration {
 	public String cachingStrategy();
 
 	@Meta.AD(
+		deflt = "^.+\\.([0-9a-f]{16,64})\\.[^.]+$",
+		description = "client-extension-hashed-file-name-pattern-help",
+		name = "client-extension-hashed-file-name-pattern", required = false
+	)
+	public String clientExtensionHashedFileNamePattern();
+
+	@Meta.AD(
 		deflt = "use-system-defaults",
 		description = "compression-strategy-help",
 		name = "compression-strategy",
