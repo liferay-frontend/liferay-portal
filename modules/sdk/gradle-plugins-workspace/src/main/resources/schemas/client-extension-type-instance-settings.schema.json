@@ -2194,10 +2194,10 @@
 					"title": "Caching Strategy",
 					"type": "string"
 				},
-				"clientExtensionHashedFileNamePattern": {
-					"default": "^.+\\\\.([0-9a-f]{16,64})\\\\.[^.]+$",
-					"description": "Set the regular expression that file names of client extensions must match to be treated as hashed. Hashed files are sent with an \"immutable\" \"Cache-Control\" header. The first group of the expression must capture the hash. Files that do not match get the \"max-age\" values configured for JavaScript files and CSS style sheets.",
-					"title": "Client Extension Hashed File Name Pattern",
+				"clientExtensionImmutableFilePattern": {
+					"default": "^(?:.*/)?[^/]+\\\\.([0-9a-f]{16,64})\\\\.[^./]+$",
+					"description": "Set the regular expression that the paths of client extension files must match to be served as immutable. Paths are relative to the client extension, for example \"assets/main.js\". Matching files are sent with an \"immutable\" \"Cache-Control\" header. If the expression has a group, the group must capture the file's hash. A client extension can set its own expression with \"immutableFilePattern\" in its client-extension.yaml file. Files that do not match get the \"max-age\" values configured for JavaScript files and CSS style sheets.",
+					"title": "Client Extension Immutable File Pattern",
 					"type": "string"
 				},
 				"compressionStrategy": {

@@ -10,7 +10,6 @@ import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.CachingStrategy;
@@ -25,8 +24,11 @@ import com.liferay.portal.kernel.util.Validator;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.io.IOException;
+
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.URLConnection;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -110,35 +112,52 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 			return hash;
 		}
 
-		DataBag dataBag = _serviceTrackerMap.getService(
+		String servletContextPath =
 			FrontendJSWebUtil.getServletContextPathFromFileURI(
-				fileURI, _portal));
+				fileURI, _portal);
 
-		if ((dataBag == null) || !dataBag._clientExtension) {
+		DataBag dataBag = _serviceTrackerMap.getService(servletContextPath);
+
+		if ((dataBag == null) || !dataBag._clientExtension ||
+			(fileURI.length() <= (servletContextPath.length() + 1))) {
+
 			return null;
 		}
 
-		FrontendCachingConfiguration frontendCachingConfiguration =
-			FrontendJSWebUtil.getFrontendCachingConfiguration(
-				_portal.getCompanyId(httpServletRequest),
-				_configurationProvider);
+		String immutableFilePattern = dataBag._immutableFilePattern;
 
-		Pattern pattern = _getPattern(
-			frontendCachingConfiguration.
-				clientExtensionHashedFileNamePattern());
+		if (immutableFilePattern == null) {
+			FrontendCachingConfiguration frontendCachingConfiguration =
+				FrontendJSWebUtil.getFrontendCachingConfiguration(
+					_portal.getCompanyId(httpServletRequest),
+					_configurationProvider);
+
+			immutableFilePattern =
+				frontendCachingConfiguration.
+					clientExtensionImmutableFilePattern();
+		}
+
+		Pattern pattern = _getPattern(immutableFilePattern);
 
 		if (pattern == null) {
 			return null;
 		}
 
-		Matcher matcher = pattern.matcher(
-			fileURI.substring(fileURI.lastIndexOf(CharPool.SLASH) + 1));
+		String path = fileURI.substring(servletContextPath.length() + 1);
 
-		if (!matcher.matches() || (matcher.groupCount() < 1)) {
+		Matcher matcher = pattern.matcher(path);
+
+		if (!matcher.matches()) {
 			return null;
 		}
 
-		return matcher.group(1);
+		if ((matcher.groupCount() > 0) &&
+			Validator.isNotNull(matcher.group(1))) {
+
+			return matcher.group(1);
+		}
+
+		return _getLastModifiedHash(dataBag._servletContext, path);
 	}
 
 	public String getHashedFileURI(String unhashedFileURI) {
@@ -228,8 +247,9 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 					}
 
 					return new DataBag(
-						clientExtension, hashedFileURIs, servletContext,
-						_getServletContextHash(hashedFileURIs));
+						clientExtension, hashedFileURIs,
+						_getImmutableFilePattern(serviceReference),
+						servletContext, _getServletContextHash(hashedFileURIs));
 				}
 
 				@Override
@@ -258,16 +278,19 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 
 		protected DataBag(
 			boolean clientExtension, Map<String, String> hashedFileURIs,
-			ServletContext servletContext, String servletContextHash) {
+			String immutableFilePattern, ServletContext servletContext,
+			String servletContextHash) {
 
 			_clientExtension = clientExtension;
 			_hashedFileURIs = hashedFileURIs;
+			_immutableFilePattern = immutableFilePattern;
 			_servletContext = servletContext;
 			_servletContextHash = servletContextHash;
 		}
 
 		private final boolean _clientExtension;
 		private final Map<String, String> _hashedFileURIs;
+		private final String _immutableFilePattern;
 		private final ServletContext _servletContext;
 		private final String _servletContextHash;
 
@@ -349,6 +372,52 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		return hashedResourcePaths;
 	}
 
+	private String _getImmutableFilePattern(
+		ServiceReference<ServletContext> serviceReference) {
+
+		Bundle bundle = serviceReference.getBundle();
+
+		if (bundle == null) {
+			return null;
+		}
+
+		Dictionary<String, String> headers = bundle.getHeaders(
+			StringPool.BLANK);
+
+		return headers.get("Liferay-Client-Extension-Immutable-File-Pattern");
+	}
+
+	private String _getLastModifiedHash(
+		ServletContext servletContext, String path) {
+
+		try {
+			URL url = servletContext.getResource(StringPool.SLASH + path);
+
+			if (url == null) {
+				return null;
+			}
+
+			URLConnection urlConnection = url.openConnection();
+
+			long lastModified = urlConnection.getLastModified();
+
+			if (lastModified == 0) {
+				return null;
+			}
+
+			return Long.toHexString(lastModified);
+		}
+		catch (IOException ioException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to get the last modified time of " + path,
+					ioException);
+			}
+
+			return null;
+		}
+	}
+
 	private Pattern _getPattern(String regex) {
 		if (Validator.isNull(regex)) {
 			return null;
@@ -363,8 +432,8 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 				catch (PatternSyntaxException patternSyntaxException) {
 					if (_log.isWarnEnabled()) {
 						_log.warn(
-							"Invalid client extension hashed file name " +
-								"pattern " + key,
+							"Invalid client extension immutable file pattern " +
+								key,
 							patternSyntaxException);
 					}
 
