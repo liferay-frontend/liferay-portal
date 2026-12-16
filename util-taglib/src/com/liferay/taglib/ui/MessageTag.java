@@ -5,6 +5,7 @@
 
 package com.liferay.taglib.ui;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.language.UnicodeLanguageUtil;
@@ -21,6 +22,7 @@ import jakarta.servlet.jsp.JspWriter;
 import jakarta.servlet.jsp.PageContext;
 import jakarta.servlet.jsp.tagext.TagSupport;
 
+import java.util.Date;
 import java.util.ResourceBundle;
 
 /**
@@ -98,6 +100,21 @@ public class MessageTag extends TagSupport implements DirectTag {
 	@Override
 	public int doEndTag() throws JspException {
 		try {
+			if (_escapeArguments && (_arguments != null)) {
+				_arguments = TransformUtil.transform(
+					_arguments,
+					argument -> {
+						if (argument instanceof Date ||
+							argument instanceof Number) {
+
+							return argument;
+						}
+
+						return HtmlUtil.escape(String.valueOf(argument));
+					},
+					Object.class);
+			}
+
 			doTag(
 				_arguments, _escape, _escapeAttribute, _key, _localizeKey,
 				_translateArguments, _unicode, pageContext);
@@ -110,6 +127,7 @@ public class MessageTag extends TagSupport implements DirectTag {
 		finally {
 			_arguments = null;
 			_escape = false;
+			_escapeArguments = false;
 			_escapeAttribute = false;
 			_key = null;
 			_localizeKey = true;
@@ -139,6 +157,10 @@ public class MessageTag extends TagSupport implements DirectTag {
 		_escape = escape;
 	}
 
+	public void setEscapeArguments(boolean escapeArguments) {
+		_escapeArguments = escapeArguments;
+	}
+
 	public void setEscapeAttribute(boolean escapeAttribute) {
 		_escapeAttribute = escapeAttribute;
 	}
@@ -161,6 +183,7 @@ public class MessageTag extends TagSupport implements DirectTag {
 
 	private Object[] _arguments;
 	private boolean _escape;
+	private boolean _escapeArguments;
 	private boolean _escapeAttribute;
 	private String _key;
 	private boolean _localizeKey = true;

@@ -1690,6 +1690,13 @@
 			<type>boolean</type>
 		</attribute>
 		<attribute>
+			<description>Whether to escape the arguments so that they are safe to use in HTML. The default value is <![CDATA[<code>false</code>]]>.</description>
+			<name>escapeArguments</name>
+			<required>false</required>
+			<rtexprvalue>true</rtexprvalue>
+			<type>boolean</type>
+		</attribute>
+		<attribute>
 			<name>escapeAttribute</name>
 			<required>false</required>
 			<rtexprvalue>true</rtexprvalue>
