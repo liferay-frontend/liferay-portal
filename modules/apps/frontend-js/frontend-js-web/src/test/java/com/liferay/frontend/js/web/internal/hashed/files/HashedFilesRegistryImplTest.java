@@ -26,6 +26,9 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.ServletContext;
 
+import java.io.File;
+
+import java.net.URI;
 import java.net.URL;
 
 import java.security.MessageDigest;
@@ -66,7 +69,7 @@ public class HashedFilesRegistryImplTest {
 			serviceTrackerMap.getService(clientExtensionServletContextPath)
 		).thenReturn(
 			new HashedFilesRegistryImpl.DataBag(
-				true, new HashMap<>(), Mockito.mock(ServletContext.class),
+				true, new HashMap<>(), null, Mockito.mock(ServletContext.class),
 				RandomTestUtil.randomString())
 		);
 
@@ -84,7 +87,7 @@ public class HashedFilesRegistryImplTest {
 						"/o/" + servletContextName + "/main.css",
 						FrontendJSWebTestUtil.randomHashedFileHash())
 				).build(),
-				Mockito.mock(ServletContext.class), servletContextHash)
+				null, Mockito.mock(ServletContext.class), servletContextHash)
 		);
 
 		Mockito.when(
@@ -137,8 +140,10 @@ public class HashedFilesRegistryImplTest {
 
 		HashedFilesRegistryImpl hashedFilesRegistryImpl =
 			_newClientExtensionHashedFilesRegistryImpl(
-				"^.+\\.([0-9a-f]{16,64})\\.[^.]+$",
-				clientExtensionServletContextPath, servletContextPath);
+				null, Mockito.mock(ServletContext.class),
+				clientExtensionServletContextPath,
+				_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN,
+				servletContextPath);
 
 		// Client extension
 
@@ -156,6 +161,13 @@ public class HashedFilesRegistryImplTest {
 				HashedFilesUtil.addHash(
 					clientExtensionServletContextPath + "/main.js",
 					hashedFileHash)));
+		Assert.assertEquals(
+			clientExtensionHash,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/js/main.",
+					clientExtensionHash, ".js")));
 		Assert.assertNull(
 			hashedFilesRegistryImpl.getHash(
 				new MockHttpServletRequest(),
@@ -167,19 +179,106 @@ public class HashedFilesRegistryImplTest {
 					clientExtensionServletContextPath, "/main.",
 					StringUtil.toUpperCase(clientExtensionHash), ".js")));
 
+		// Client extension pattern with a group
+
+		hashedFilesRegistryImpl = _newClientExtensionHashedFilesRegistryImpl(
+			"^assets/.+-([A-Za-z0-9]{8})\\.js$",
+			Mockito.mock(ServletContext.class),
+			clientExtensionServletContextPath,
+			_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN,
+			servletContextPath);
+
+		String hash = RandomTestUtil.randomString(8);
+
+		Assert.assertEquals(
+			hash,
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/assets/main-", hash,
+					".js")));
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main-", hash, ".js")));
+
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main.",
+					clientExtensionHash, ".js")));
+
+		// Client extension pattern without a group
+
+		File file = File.createTempFile("main", ".js");
+
+		try {
+			String fileName = RandomTestUtil.randomString() + ".js";
+			ServletContext servletContext = Mockito.mock(ServletContext.class);
+			URI uri = file.toURI();
+
+			Mockito.when(
+				servletContext.getResource("/assets/" + fileName)
+			).thenReturn(
+				uri.toURL()
+			);
+
+			hashedFilesRegistryImpl =
+				_newClientExtensionHashedFilesRegistryImpl(
+					"^assets/.+", servletContext,
+					clientExtensionServletContextPath,
+					_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN,
+					servletContextPath);
+
+			Assert.assertEquals(
+				Long.toHexString(file.lastModified()),
+				hashedFilesRegistryImpl.getHash(
+					new MockHttpServletRequest(),
+					StringBundler.concat(
+						clientExtensionServletContextPath, "/assets/",
+						fileName)));
+			Assert.assertNull(
+				hashedFilesRegistryImpl.getHash(
+					new MockHttpServletRequest(),
+					StringBundler.concat(
+						clientExtensionServletContextPath, "/assets/",
+						RandomTestUtil.randomString(), ".js")));
+			Assert.assertNull(
+				hashedFilesRegistryImpl.getHash(
+					new MockHttpServletRequest(),
+					clientExtensionServletContextPath + "/" + fileName));
+		}
+		finally {
+			file.delete();
+		}
+
+		// Empty client extension pattern
+
+		hashedFilesRegistryImpl = _newClientExtensionHashedFilesRegistryImpl(
+			StringPool.BLANK, Mockito.mock(ServletContext.class),
+			clientExtensionServletContextPath,
+			_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN,
+			servletContextPath);
+
+		Assert.assertNull(
+			hashedFilesRegistryImpl.getHash(
+				new MockHttpServletRequest(),
+				StringBundler.concat(
+					clientExtensionServletContextPath, "/main.",
+					clientExtensionHash, ".js")));
+
 		// Invalid patterns
 
 		_assertGetHashIsNull(
-			clientExtensionHash, "[", clientExtensionServletContextPath,
+			clientExtensionHash, clientExtensionServletContextPath, "[",
 			servletContextPath);
 		_assertGetHashIsNull(
-			clientExtensionHash, "^.+\\.[0-9a-f]{16,64}\\.js$",
-			clientExtensionServletContextPath, servletContextPath);
+			clientExtensionHash, clientExtensionServletContextPath,
+			StringPool.BLANK, servletContextPath);
 		_assertGetHashIsNull(
-			clientExtensionHash, StringPool.BLANK,
-			clientExtensionServletContextPath, servletContextPath);
-		_assertGetHashIsNull(
-			clientExtensionHash, null, clientExtensionServletContextPath,
+			clientExtensionHash, clientExtensionServletContextPath, null,
 			servletContextPath);
 
 		// Other servlet context
@@ -254,17 +353,19 @@ public class HashedFilesRegistryImplTest {
 
 	private void _assertGetHashIsNull(
 			String clientExtensionHash,
-			String clientExtensionHashedFileNamePattern,
-			String clientExtensionServletContextPath, String servletContextPath)
+			String clientExtensionServletContextPath,
+			String defaultClientExtensionImmutableFilePattern,
+			String servletContextPath)
 		throws Exception {
 
 		HashedFilesRegistryImpl hashedFilesRegistryImpl =
 			_newClientExtensionHashedFilesRegistryImpl(
-				clientExtensionHashedFileNamePattern,
-				clientExtensionServletContextPath, servletContextPath);
+				null, Mockito.mock(ServletContext.class),
+				clientExtensionServletContextPath,
+				defaultClientExtensionImmutableFilePattern, servletContextPath);
 
 		Assert.assertNull(
-			clientExtensionHashedFileNamePattern,
+			defaultClientExtensionImmutableFilePattern,
 			hashedFilesRegistryImpl.getHash(
 				new MockHttpServletRequest(),
 				StringBundler.concat(
@@ -359,15 +460,18 @@ public class HashedFilesRegistryImplTest {
 						"/main.css",
 						FrontendJSWebTestUtil.randomHashedFileHash())
 				).build(),
-				servletContext, null)
+				null, servletContext, null)
 		);
 
 		return serviceTrackerMap;
 	}
 
 	private HashedFilesRegistryImpl _newClientExtensionHashedFilesRegistryImpl(
-			String clientExtensionHashedFileNamePattern,
-			String clientExtensionServletContextPath, String servletContextPath)
+			String clientExtensionImmutableFilePattern,
+			ServletContext clientExtensionServletContext,
+			String clientExtensionServletContextPath,
+			String defaultClientExtensionImmutableFilePattern,
+			String servletContextPath)
 		throws Exception {
 
 		FrontendJSWebUtil.clearCache();
@@ -382,9 +486,9 @@ public class HashedFilesRegistryImplTest {
 			Mockito.mock(FrontendCachingConfiguration.class);
 
 		Mockito.when(
-			frontendCachingConfiguration.clientExtensionHashedFileNamePattern()
+			frontendCachingConfiguration.clientExtensionImmutableFilePattern()
 		).thenReturn(
-			clientExtensionHashedFileNamePattern
+			defaultClientExtensionImmutableFilePattern
 		);
 
 		Mockito.when(
@@ -410,15 +514,16 @@ public class HashedFilesRegistryImplTest {
 			serviceTrackerMap.getService(clientExtensionServletContextPath)
 		).thenReturn(
 			new HashedFilesRegistryImpl.DataBag(
-				true, new HashMap<>(), Mockito.mock(ServletContext.class), null)
+				true, new HashMap<>(), clientExtensionImmutableFilePattern,
+				clientExtensionServletContext, null)
 		);
 
 		Mockito.when(
 			serviceTrackerMap.getService(servletContextPath)
 		).thenReturn(
 			new HashedFilesRegistryImpl.DataBag(
-				false, new HashMap<>(), Mockito.mock(ServletContext.class),
-				null)
+				false, new HashMap<>(), null,
+				Mockito.mock(ServletContext.class), null)
 		);
 
 		ReflectionTestUtil.setFieldValue(
@@ -454,5 +559,9 @@ public class HashedFilesRegistryImplTest {
 				CachingStrategy.DO_NOT_USE_HASHES, _getCachingStrategy(value));
 		}
 	}
+
+	private static final String
+		_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN =
+			"^(?:.*/)?[^/]+\\.([0-9a-f]{16,64})\\.[^./]+$";
 
 }

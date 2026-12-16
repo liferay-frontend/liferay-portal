@@ -1,0 +1,10 @@
+ext.expectedContentStrings = [
+	'Liferay-Client-Extension-Frontend=static/'
+]
+ext.expectedFilePath = "WEB-INF/liferay-plugin-package.properties"
+ext.taskPath = ":without-immutable-file-pattern-client-extension:createClientExtensionConfig"
+ext.unexpectedContentStrings = [
+	'Liferay-Client-Extension-Immutable-File-Pattern'
+]
+
+apply from: project.property("commonScript.testClientExtensionBuildFileContentsTestCase.gradle")
