@@ -141,6 +141,8 @@ public class ClientExtensionTopHeadDynamicIncludeTest {
 					layoutGlobalCSSURL, layoutSetGlobalCSSURL,
 					masterLayoutGlobalCSSURL)),
 			_normalize(mockHttpServletResponse.getContentAsString()));
+
+		_testGlobalCSSClientExtensionEntriesAreAddedWithPendingStatus();
 	}
 
 	private ClientExtensionEntry _addGlobalCSSClientExtension(String url)
@@ -210,6 +212,50 @@ public class ClientExtensionTopHeadDynamicIncludeTest {
 
 	private String _normalize(String value) {
 		return value.replaceAll("[\n\t]", StringPool.BLANK);
+	}
+
+	private void _testGlobalCSSClientExtensionEntriesAreAddedWithPendingStatus()
+		throws Exception {
+
+		String url = _getRandomURL();
+
+		ClientExtensionEntry clientExtensionEntry =
+			_addGlobalCSSClientExtension(url);
+
+		Layout layout = LayoutTestUtil.addTypeContentLayout(_group);
+
+		_clientExtensionEntryRelLocalService.addClientExtensionEntryRel(
+			TestPropsValues.getUserId(), _group.getGroupId(),
+			_portal.getClassNameId(Layout.class), layout.getPlid(),
+			clientExtensionEntry.getExternalReferenceCode(),
+			ClientExtensionEntryConstants.TYPE_GLOBAL_CSS, StringPool.BLANK,
+			ServiceContextTestUtil.getServiceContext(_group.getGroupId()));
+
+		MockHttpServletResponse mockHttpServletResponse =
+			new MockHttpServletResponse();
+
+		_dynamicInclude.include(
+			_getMockHttpServletRequest(layout), mockHttpServletResponse,
+			StringPool.BLANK);
+
+		String content = mockHttpServletResponse.getContentAsString();
+
+		Assert.assertTrue(content.contains(url));
+
+		_clientExtensionEntryLocalService.updateStatus(
+			TestPropsValues.getUserId(),
+			clientExtensionEntry.getClientExtensionEntryId(),
+			WorkflowConstants.STATUS_PENDING);
+
+		mockHttpServletResponse = new MockHttpServletResponse();
+
+		_dynamicInclude.include(
+			_getMockHttpServletRequest(layout), mockHttpServletResponse,
+			StringPool.BLANK);
+
+		content = mockHttpServletResponse.getContentAsString();
+
+		Assert.assertFalse(content.contains(url));
 	}
 
 	@DeleteAfterTestRun
