@@ -27,6 +27,7 @@ import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.UnicodePropertiesBuilder;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -70,7 +71,10 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 				clientExtensionEntryRel.getCompanyId(),
 				clientExtensionEntryRel.getCETExternalReferenceCode());
 
-			if (globalJSCET == null) {
+			if ((globalJSCET == null) ||
+				(globalJSCET.getStatus() !=
+					WorkflowConstants.STATUS_APPROVED)) {
+
 				continue;
 			}
 
@@ -105,7 +109,9 @@ public abstract class BaseDynamicInclude implements DynamicInclude {
 			for (CET cet : cets) {
 				GlobalJSCET globalJSCET = (GlobalJSCET)cet;
 
-				if (!StringUtil.equalsIgnoreCase(
+				if ((globalJSCET.getStatus() !=
+						WorkflowConstants.STATUS_APPROVED) ||
+					!StringUtil.equalsIgnoreCase(
 						globalJSCET.getScope(), "company")) {
 
 					continue;

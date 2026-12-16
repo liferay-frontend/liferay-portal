@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.servlet.taglib.DynamicInclude;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.portal.vulcan.pagination.Pagination;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,7 +67,10 @@ public class ClientExtensionTopHeadDynamicInclude implements DynamicInclude {
 				clientExtensionEntryRel.getCompanyId(),
 				clientExtensionEntryRel.getCETExternalReferenceCode());
 
-			if (globalCSSCET == null) {
+			if ((globalCSSCET == null) ||
+				(globalCSSCET.getStatus() !=
+					WorkflowConstants.STATUS_APPROVED)) {
+
 				continue;
 			}
 
@@ -83,7 +87,9 @@ public class ClientExtensionTopHeadDynamicInclude implements DynamicInclude {
 			for (CET cet : cets) {
 				GlobalCSSCET globalCSSCET = (GlobalCSSCET)cet;
 
-				if (!StringUtil.equalsIgnoreCase(
+				if ((globalCSSCET.getStatus() !=
+						WorkflowConstants.STATUS_APPROVED) ||
+					!StringUtil.equalsIgnoreCase(
 						globalCSSCET.getScope(), "company")) {
 
 					continue;
