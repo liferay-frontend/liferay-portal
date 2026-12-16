@@ -725,6 +725,13 @@
 				"$ref": "#/definitions/schemas/properties/gradleCopySchema"
 			},
 			"type": "array"
+		},
+		"immutableFilePattern": {
+			"description": "Sets the regular expression that the paths of this project's frontend files must match to be served as immutable (cached by browsers and CDNs for a year). Paths are relative to the client extension, for example \"assets/main.js\". If the expression has a group, the group must capture the file's hash. Replaces DXP's default, which matches names like \"main.0123456789abcdef.js\". Only set this for files whose names change whenever their content changes.",
+			"examples": [
+				"^assets/.+"
+			],
+			"type": "string"
 		}
 	},
 	"type": "object"
