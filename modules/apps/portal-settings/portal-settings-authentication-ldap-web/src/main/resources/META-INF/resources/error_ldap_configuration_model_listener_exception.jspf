@@ -11,5 +11,5 @@
 	LDAPConfigurationModelListenerException ldapConfigurationModelListenerException = (LDAPConfigurationModelListenerException)errorException;
 	%>
 
-	<liferay-ui:message arguments="<%= TransformUtil.transform(ldapConfigurationModelListenerException.getMessageArguments(), messageArgument -> HtmlUtil.escape(GetterUtil.getString(messageArgument)), String.class) %>" key="<%= ldapConfigurationModelListenerException.getMessageKey() %>" translateArguments="<%= false %>" />
+	<liferay-ui:message arguments="<%= ldapConfigurationModelListenerException.getMessageArguments() %>" escapeArguments="<%= true %>" key="<%= ldapConfigurationModelListenerException.getMessageKey() %>" translateArguments="<%= false %>" />
 </liferay-ui:error>
