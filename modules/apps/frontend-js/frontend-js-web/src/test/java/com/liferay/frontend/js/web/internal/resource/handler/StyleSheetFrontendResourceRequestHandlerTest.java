@@ -80,7 +80,8 @@ public class StyleSheetFrontendResourceRequestHandlerTest
 
 	@Test
 	public void test() throws Exception {
-		HashedFilesRegistry hashedFilesRegistry = mockHashedFilesRegistry();
+		HashedFilesRegistry hashedFilesRegistry = Mockito.mock(
+			HashedFilesRegistry.class);
 
 		mockDeployedFile(
 			hashedFilesRegistry, deployHashed ? _VALID_HASHED_URL : _VALID_URL,
@@ -176,11 +177,6 @@ public class StyleSheetFrontendResourceRequestHandlerTest
 		else if (_EXPECTED_E_TAG[index] == ExpectedETag.HASH_PLUS_TOKENS_HASH) {
 			Assert.assertEquals(
 				_HASH + "-44795a18", frontendResource.getETag());
-		}
-		else if (_EXPECTED_E_TAG[index] == ExpectedETag.LAST_MODIFIED) {
-			Assert.assertEquals(
-				"W/\"" + Long.toHexString(LAST_MODIFIED) + "\"",
-				frontendResource.getETag());
 		}
 		else if (_EXPECTED_E_TAG[index] == ExpectedETag.NULL) {
 			Assert.assertNull(frontendResource.getETag());
@@ -315,13 +311,12 @@ public class StyleSheetFrontendResourceRequestHandlerTest
 	};
 
 	private static final ExpectedETag[] _EXPECTED_E_TAG = {
-		null, null, ExpectedETag.LAST_MODIFIED, ExpectedETag.LAST_MODIFIED,
-		ExpectedETag.NULL, ExpectedETag.NULL, ExpectedETag.LAST_MODIFIED,
+		null, null, ExpectedETag.NULL, ExpectedETag.NULL, ExpectedETag.NULL,
 		ExpectedETag.NULL, ExpectedETag.NULL, ExpectedETag.NULL,
+		ExpectedETag.NULL, ExpectedETag.NULL, ExpectedETag.HASH,
 		ExpectedETag.HASH, ExpectedETag.HASH, ExpectedETag.HASH,
-		ExpectedETag.HASH, ExpectedETag.HASH,
-		ExpectedETag.HASH_PLUS_TOKENS_HASH, ExpectedETag.HASH,
-		ExpectedETag.HASH_PLUS_TOKENS_HASH
+		ExpectedETag.HASH, ExpectedETag.HASH_PLUS_TOKENS_HASH,
+		ExpectedETag.HASH, ExpectedETag.HASH_PLUS_TOKENS_HASH
 	};
 
 	private static final boolean[] _EXPECTED_FRONTEND_RESOURCE = {
@@ -399,7 +394,7 @@ public class StyleSheetFrontendResourceRequestHandlerTest
 
 	private enum ExpectedETag {
 
-		HASH, HASH_PLUS_TOKENS_HASH, LAST_MODIFIED, NULL,
+		HASH, HASH_PLUS_TOKENS_HASH, NULL,
 
 	}
 

@@ -9,7 +9,6 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.HashedFileFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
-import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesRegistry;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesUtil;
@@ -67,9 +66,7 @@ public class HashedFileFrontendResourceRequestHandler
 
 		boolean immutable = false;
 
-		if (_hashedFilesRegistry.getHash(httpServletRequest, requestURI) !=
-				null) {
-
+		if (getHash(httpServletRequest, requestURI) != null) {
 			immutable = true;
 		}
 
@@ -82,29 +79,37 @@ public class HashedFileFrontendResourceRequestHandler
 					_portal.getCompanyId(httpServletRequest),
 					_configurationProvider);
 
-			maxAge = frontendCachingConfiguration.jsFilesMaxAge();
-			sendNoCache = frontendCachingConfiguration.sendNoCacheForJSFiles();
+			maxAge = getMaxAge(frontendCachingConfiguration);
+			sendNoCache = isSendNoCache(frontendCachingConfiguration);
 		}
 
 		return new HashedFileFrontendResource(
-			_contentType, _getETag(httpServletRequest, requestURI, url),
+			_contentType, getETag(httpServletRequest, requestURI, url),
 			immutable, maxAge, sendNoCache, url);
 	}
 
-	private String _getETag(
+	protected String getETag(
 		HttpServletRequest httpServletRequest, String requestURI, URL url) {
 
-		String eTag = HashedFilesUtil.getHash(url.getFile());
+		return HashedFilesUtil.getHash(url.getFile());
+	}
 
-		if (eTag == null) {
-			eTag = _hashedFilesRegistry.getHash(httpServletRequest, requestURI);
-		}
+	protected String getHash(
+		HttpServletRequest httpServletRequest, String requestURI) {
 
-		if (eTag == null) {
-			eTag = FrontendResourceUtil.getLastModifiedETag(url);
-		}
+		return HashedFilesUtil.getHash(requestURI);
+	}
 
-		return eTag;
+	protected long getMaxAge(
+		FrontendCachingConfiguration frontendCachingConfiguration) {
+
+		return frontendCachingConfiguration.jsFilesMaxAge();
+	}
+
+	protected boolean isSendNoCache(
+		FrontendCachingConfiguration frontendCachingConfiguration) {
+
+		return frontendCachingConfiguration.sendNoCacheForJSFiles();
 	}
 
 	private final ConfigurationProvider _configurationProvider;

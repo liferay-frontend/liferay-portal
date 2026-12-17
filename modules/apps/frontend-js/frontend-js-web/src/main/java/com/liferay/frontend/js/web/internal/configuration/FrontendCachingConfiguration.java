@@ -39,11 +39,24 @@ public interface FrontendCachingConfiguration {
 	public String cachingStrategy();
 
 	@Meta.AD(
+		deflt = "0",
+		description = "client-extension-css-style-sheets-max-age-help",
+		name = "client-extension-css-style-sheets-max-age", required = false
+	)
+	public long clientExtensionCSSStyleSheetsMaxAge();
+
+	@Meta.AD(
 		deflt = "^(?:.*/)?[^/]+\\.([0-9a-f]{16,64})\\.[^./]+$",
 		description = "client-extension-immutable-file-pattern-help",
 		name = "client-extension-immutable-file-pattern", required = false
 	)
 	public String clientExtensionImmutableFilePattern();
+
+	@Meta.AD(
+		deflt = "0", description = "client-extension-js-files-max-age-help",
+		name = "client-extension-js-files-max-age", required = false
+	)
+	public long clientExtensionJSFilesMaxAge();
 
 	@Meta.AD(
 		deflt = "use-system-defaults",

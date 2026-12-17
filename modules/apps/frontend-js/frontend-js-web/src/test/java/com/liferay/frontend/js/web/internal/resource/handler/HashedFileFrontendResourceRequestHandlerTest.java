@@ -27,6 +27,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
+import org.mockito.Mockito;
+
 /**
  * @author Iván Zaera Avellón
  */
@@ -52,7 +54,8 @@ public class HashedFileFrontendResourceRequestHandlerTest
 
 	@Test
 	public void test() throws Exception {
-		HashedFilesRegistry hashedFilesRegistry = mockHashedFilesRegistry();
+		HashedFilesRegistry hashedFilesRegistry = Mockito.mock(
+			HashedFilesRegistry.class);
 
 		mockDeployedFile(
 			hashedFilesRegistry, deployHashed ? _VALID_HASHED_URL : _VALID_URL,
@@ -111,11 +114,6 @@ public class HashedFileFrontendResourceRequestHandlerTest
 		if (_EXPECTED_E_TAG[index] == ExpectedETag.HASH) {
 			Assert.assertEquals(_HASH, frontendResource.getETag());
 		}
-		else if (_EXPECTED_E_TAG[index] == ExpectedETag.LAST_MODIFIED) {
-			Assert.assertEquals(
-				"W/\"" + Long.toHexString(LAST_MODIFIED) + "\"",
-				frontendResource.getETag());
-		}
 		else if (_EXPECTED_E_TAG[index] == ExpectedETag.NULL) {
 			Assert.assertNull(frontendResource.getETag());
 		}
@@ -165,7 +163,7 @@ public class HashedFileFrontendResourceRequestHandlerTest
 	};
 
 	private static final ExpectedETag[] _EXPECTED_E_TAG = {
-		null, null, null, ExpectedETag.LAST_MODIFIED, ExpectedETag.HASH,
+		null, null, null, ExpectedETag.NULL, ExpectedETag.HASH,
 		ExpectedETag.HASH
 	};
 
@@ -208,7 +206,7 @@ public class HashedFileFrontendResourceRequestHandlerTest
 
 	private enum ExpectedETag {
 
-		HASH, LAST_MODIFIED, NULL,
+		HASH, NULL,
 
 	}
 

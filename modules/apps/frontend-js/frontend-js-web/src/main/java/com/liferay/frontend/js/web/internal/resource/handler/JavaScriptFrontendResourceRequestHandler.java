@@ -9,7 +9,6 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.JavaScriptFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
-import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -100,8 +99,7 @@ public class JavaScriptFrontendResourceRequestHandler
 		}
 		else {
 			requestContainsHash =
-				_hashedFilesRegistry.getHash(httpServletRequest, requestURI) !=
-					null;
+				getHash(httpServletRequest, requestURI) != null;
 		}
 
 		if (resourceURI == null) {
@@ -120,16 +118,7 @@ public class JavaScriptFrontendResourceRequestHandler
 		String eTag = null;
 
 		if (resourceBundle == null) {
-			eTag = HashedFilesUtil.getHash(url.getFile());
-
-			if (eTag == null) {
-				eTag = _hashedFilesRegistry.getHash(
-					httpServletRequest, resourceURI);
-			}
-
-			if (eTag == null) {
-				eTag = FrontendResourceUtil.getLastModifiedETag(url);
-			}
+			eTag = getETag(httpServletRequest, resourceURI, url);
 		}
 
 		boolean immutable = false;
@@ -143,23 +132,57 @@ public class JavaScriptFrontendResourceRequestHandler
 				_portal.getCompanyId(httpServletRequest),
 				_configurationProvider);
 
-		long maxAge = frontendCachingConfiguration.jsFilesMaxAge();
-		boolean sendNoCache =
-			frontendCachingConfiguration.sendNoCacheForJSFiles();
+		long maxAge = getMaxAge(frontendCachingConfiguration, false);
+		boolean sendNoCache = isSendNoCache(
+			frontendCachingConfiguration, false);
 
 		if (immutable) {
 			maxAge = 31536000;
 			sendNoCache = false;
 		}
 		else if (resourceBundle != null) {
-			maxAge = frontendCachingConfiguration.translatedJSFilesMaxAge();
-			sendNoCache =
-				frontendCachingConfiguration.sendNoCacheForTranslatedJSFiles();
+			maxAge = getMaxAge(frontendCachingConfiguration, true);
+			sendNoCache = isSendNoCache(frontendCachingConfiguration, true);
 		}
 
 		return new JavaScriptFrontendResource(
 			eTag, immutable, resourceBundle != null, _language, maxAge,
 			resourceBundle, sendNoCache, url);
+	}
+
+	protected String getETag(
+		HttpServletRequest httpServletRequest, String resourceURI, URL url) {
+
+		return HashedFilesUtil.getHash(url.getFile());
+	}
+
+	protected String getHash(
+		HttpServletRequest httpServletRequest, String requestURI) {
+
+		return HashedFilesUtil.getHash(requestURI);
+	}
+
+	protected long getMaxAge(
+		FrontendCachingConfiguration frontendCachingConfiguration,
+		boolean translated) {
+
+		if (translated) {
+			return frontendCachingConfiguration.translatedJSFilesMaxAge();
+		}
+
+		return frontendCachingConfiguration.jsFilesMaxAge();
+	}
+
+	protected boolean isSendNoCache(
+		FrontendCachingConfiguration frontendCachingConfiguration,
+		boolean translated) {
+
+		if (translated) {
+			return frontendCachingConfiguration.
+				sendNoCacheForTranslatedJSFiles();
+		}
+
+		return frontendCachingConfiguration.sendNoCacheForJSFiles();
 	}
 
 	private String _getBundleHashedFileResourceURI(String requestURI) {

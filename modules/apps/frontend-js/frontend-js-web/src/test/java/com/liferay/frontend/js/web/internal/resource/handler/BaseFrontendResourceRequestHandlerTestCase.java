@@ -117,19 +117,6 @@ public abstract class BaseFrontendResourceRequestHandlerTestCase {
 		);
 	}
 
-	protected HashedFilesRegistry mockHashedFilesRegistry() {
-		HashedFilesRegistry hashedFilesRegistry = Mockito.mock(
-			HashedFilesRegistry.class);
-
-		Mockito.when(
-			hashedFilesRegistry.getHash(Mockito.any(), Mockito.anyString())
-		).thenAnswer(
-			invocation -> HashedFilesUtil.getHash(invocation.getArgument(1))
-		);
-
-		return hashedFilesRegistry;
-	}
-
 	protected HttpServletRequest mockHttpServletRequest(
 		String requestURI, Map<String, String> parameterMap) {
 

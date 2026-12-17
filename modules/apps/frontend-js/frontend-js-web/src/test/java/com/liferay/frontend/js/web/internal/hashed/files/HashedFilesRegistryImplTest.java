@@ -351,6 +351,30 @@ public class HashedFilesRegistryImplTest {
 				new Class<?>[] {Map.class}, hashedFileURIs));
 	}
 
+	@Test
+	public void testIsClientExtensionFileURI() throws Exception {
+		String clientExtensionServletContextPath =
+			"/o/" + RandomTestUtil.randomString();
+		String servletContextPath = "/o/" + RandomTestUtil.randomString();
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			_newClientExtensionHashedFilesRegistryImpl(
+				null, Mockito.mock(ServletContext.class),
+				clientExtensionServletContextPath,
+				_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN,
+				servletContextPath);
+
+		Assert.assertTrue(
+			hashedFilesRegistryImpl.isClientExtensionFileURI(
+				clientExtensionServletContextPath + "/js/main.js"));
+		Assert.assertFalse(
+			hashedFilesRegistryImpl.isClientExtensionFileURI(
+				servletContextPath + "/js/main.js"));
+		Assert.assertFalse(
+			hashedFilesRegistryImpl.isClientExtensionFileURI(
+				"/o/" + RandomTestUtil.randomString() + "/js/main.js"));
+	}
+
 	private void _assertGetHashIsNull(
 			String clientExtensionHash,
 			String clientExtensionServletContextPath,

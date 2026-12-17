@@ -56,8 +56,11 @@ import org.osgi.util.tracker.ServiceTrackerCustomizer;
 /**
  * @author Iván Zaera Avellón
  */
-@Component(service = HashedFilesRegistry.class)
-public class HashedFilesRegistryImpl implements HashedFilesRegistry {
+@Component(
+	service = {ClientExtensionFilesRegistry.class, HashedFilesRegistry.class}
+)
+public class HashedFilesRegistryImpl
+	implements ClientExtensionFilesRegistry, HashedFilesRegistry {
 
 	public void forEachHashedFileURI(BiConsumer<String, String> biConsumer) {
 		for (DataBag dataBag : _serviceTrackerMap.values()) {
@@ -215,6 +218,19 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		}
 
 		return dataBag._servletContextHash;
+	}
+
+	@Override
+	public boolean isClientExtensionFileURI(String fileURI) {
+		DataBag dataBag = _serviceTrackerMap.getService(
+			FrontendJSWebUtil.getServletContextPathFromFileURI(
+				fileURI, _portal));
+
+		if ((dataBag == null) || !dataBag._clientExtension) {
+			return false;
+		}
+
+		return true;
 	}
 
 	@Activate

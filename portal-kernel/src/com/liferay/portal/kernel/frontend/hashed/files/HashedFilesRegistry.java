@@ -42,22 +42,6 @@ public interface HashedFilesRegistry {
 		HttpServletRequest httpServletRequest);
 
 	/**
-	 * Get the hash contained in a file URI, if any.
-	 *
-	 * Besides the "name.(hash).ext" format used by DXP, implementations may
-	 * recognize other formats for some servlet contexts (eg: the
-	 * "name.hex.ext" format for client extensions).
-	 *
-	 * @return the hash or null if the file URI is not hashed
-	 * @review
-	 */
-	public default String getHash(
-		HttpServletRequest httpServletRequest, String fileURI) {
-
-		return HashedFilesUtil.getHash(fileURI);
-	}
-
-	/**
 	 * Get the URI of the hashed file associated to an unhashed file URI.
 	 *
 	 * The URI is absolute to DXP server, i.e., it must contain a prefix when

@@ -115,7 +115,8 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 
 	@Test
 	public void test() throws Exception {
-		HashedFilesRegistry hashedFilesRegistry = mockHashedFilesRegistry();
+		HashedFilesRegistry hashedFilesRegistry = Mockito.mock(
+			HashedFilesRegistry.class);
 
 		Mockito.when(
 			hashedFilesRegistry.getServletContextHash(
@@ -190,11 +191,6 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 
 		if (_EXPECTED_E_TAG[index] == ExpectedETag.HASH) {
 			Assert.assertEquals(_HASH, frontendResource.getETag());
-		}
-		else if (_EXPECTED_E_TAG[index] == ExpectedETag.LAST_MODIFIED) {
-			Assert.assertEquals(
-				"W/\"" + Long.toHexString(LAST_MODIFIED) + "\"",
-				frontendResource.getETag());
 		}
 		else if (_EXPECTED_E_TAG[index] == ExpectedETag.NULL) {
 			Assert.assertNull(frontendResource.getETag());
@@ -326,9 +322,9 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 	};
 
 	private static final ExpectedETag[] _EXPECTED_E_TAG = {
-		null, null, null, null, ExpectedETag.LAST_MODIFIED, null, null,
-		ExpectedETag.NULL, null, null, ExpectedETag.LAST_MODIFIED, null, null,
-		ExpectedETag.LAST_MODIFIED, ExpectedETag.HASH, ExpectedETag.HASH,
+		null, null, null, null, ExpectedETag.NULL, null, null,
+		ExpectedETag.NULL, null, null, ExpectedETag.NULL, null, null,
+		ExpectedETag.NULL, ExpectedETag.HASH, ExpectedETag.HASH,
 		ExpectedETag.HASH, ExpectedETag.NULL, ExpectedETag.NULL,
 		ExpectedETag.NULL, ExpectedETag.HASH, ExpectedETag.HASH,
 		ExpectedETag.HASH, ExpectedETag.HASH, ExpectedETag.HASH,
@@ -433,7 +429,7 @@ public class JavaScriptFrontendResourceRequestHandlerTest
 
 	private enum ExpectedETag {
 
-		HASH, LAST_MODIFIED, NULL
+		HASH, NULL
 
 	}
 
