@@ -190,6 +190,7 @@ const FrontendDataSetContent = ({
 	inlineNotificationComponent,
 	items: itemsProp,
 	itemsActions,
+	managementBarItems,
 	namespace,
 	nestedItemsKey,
 	nestedItemsReferenceKey,
@@ -1859,6 +1860,7 @@ const FrontendDataSetContent = ({
 				}}
 				fluid={style === 'fluid'}
 				items={items}
+				managementBarItems={managementBarItems}
 				onBulkActionsClear={() => {
 					deselectItems(selectedItemsValue);
 

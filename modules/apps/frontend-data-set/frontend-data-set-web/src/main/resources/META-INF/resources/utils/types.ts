@@ -390,6 +390,7 @@ export interface IFrontendDataSetProps {
 	inlineNotificationComponent?: React.ComponentType<IInlineNotificationComponent>;
 	items?: any[];
 	itemsActions?: IItemsActions[];
+	managementBarItems?: React.ReactNode;
 	namespace?: string;
 	nestedItemsKey?: string;
 	nestedItemsReferenceKey?: string;
@@ -442,6 +443,7 @@ export interface IManagementBarProps {
 	deselectItems: (value: any) => void;
 	fluid: boolean;
 	items: Array<any>;
+	managementBarItems?: React.ReactNode;
 	onBulkActionsClear: () => void;
 	onSelectAll: (value: boolean) => void;
 	pageSelectedItemsValue?: Array<any>;
