@@ -104,6 +104,9 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		mockDeployedFile(
 			hashedFilesRegistry, _URI_CSS, RandomTestUtil.randomString());
 		mockDeployedFile(
+			hashedFilesRegistry, _URI_CSS_TOKENIZABLE,
+			"body {background-image: url(@theme_image_path@/a.png)}");
+		mockDeployedFile(
 			hashedFilesRegistry, _URI_HASHED_CSS,
 			RandomTestUtil.randomString());
 		mockDeployedFile(
@@ -111,13 +114,10 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		mockDeployedFile(
 			hashedFilesRegistry, _URI_JS, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _URI_MAP, RandomTestUtil.randomString());
-		mockDeployedFile(
-			hashedFilesRegistry, _URI_CSS_TOKENIZABLE,
-			"body {background-image: url(@theme_image_path@/a.png)}");
-		mockDeployedFile(
 			hashedFilesRegistry, _URI_JS_TRANSLATABLE,
 			"export default f() {return Liferay.Language.get('portlet');}");
+		mockDeployedFile(
+			hashedFilesRegistry, _URI_MAP, RandomTestUtil.randomString());
 
 		FrontendResourceRequestHandler
 			javaScriptFrontendResourceRequestHandler = _createJavaScriptHandler(
