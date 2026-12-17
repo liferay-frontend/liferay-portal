@@ -49,6 +49,7 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		LiferayUnitTestRule.INSTANCE;
 
 	@Before
+	@Override
 	public void setUp() {
 		super.setUp();
 
@@ -77,9 +78,9 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 			HashedFilesRegistry.class);
 
 		mockDeployedFile(
-			hashedFilesRegistry, _DXP_JS_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_DXP_JS, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _JS_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_JS, RandomTestUtil.randomString());
 
 		FrontendResourceRequestHandler frontendResourceRequestHandler =
 			_createJavaScriptHandler(hashedFilesRegistry);
@@ -89,10 +90,10 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 				mockHttpServletRequest("/", null)));
 		Assert.assertFalse(
 			frontendResourceRequestHandler.canHandleRequest(
-				mockHttpServletRequest(_DXP_JS_URI, null)));
+				mockHttpServletRequest(_URI_DXP_JS, null)));
 		Assert.assertTrue(
 			frontendResourceRequestHandler.canHandleRequest(
-				mockHttpServletRequest(_JS_URI, null)));
+				mockHttpServletRequest(_URI_JS, null)));
 	}
 
 	@Test
@@ -101,21 +102,21 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 			HashedFilesRegistry.class);
 
 		mockDeployedFile(
-			hashedFilesRegistry, _CSS_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_CSS, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _HASHED_CSS_URI,
+			hashedFilesRegistry, _URI_HASHED_CSS,
 			RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _HASHED_JS_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_HASHED_JS, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _JS_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_JS, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _MAP_URI, RandomTestUtil.randomString());
+			hashedFilesRegistry, _URI_MAP, RandomTestUtil.randomString());
 		mockDeployedFile(
-			hashedFilesRegistry, _TOKENIZABLE_CSS_URI,
+			hashedFilesRegistry, _URI_CSS_TOKENIZABLE,
 			"body {background-image: url(@theme_image_path@/a.png)}");
 		mockDeployedFile(
-			hashedFilesRegistry, _TRANSLATABLE_JS_URI,
+			hashedFilesRegistry, _URI_JS_TRANSLATABLE,
 			"export default f() {return Liferay.Language.get('portlet');}");
 
 		FrontendResourceRequestHandler
@@ -136,16 +137,16 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		// Hashed files
 
 		_assertImmutable(
-			javaScriptFrontendResourceRequestHandler, _HASHED_JS_URI);
+			javaScriptFrontendResourceRequestHandler, _URI_HASHED_JS);
 		_assertImmutable(
-			styleSheetFrontendResourceRequestHandler, _HASHED_CSS_URI);
+			styleSheetFrontendResourceRequestHandler, _URI_HASHED_CSS);
 
 		// Tokenized CSS style sheets
 
 		FrontendResource frontendResource =
 			styleSheetFrontendResourceRequestHandler.handleRequest(
 				mockHttpServletRequest(
-					_TOKENIZABLE_CSS_URI,
+					_URI_CSS_TOKENIZABLE,
 					HashMapBuilder.put(
 						"themeId", _THEME_ID
 					).build()));
@@ -163,7 +164,7 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 
 		frontendResource =
 			javaScriptFrontendResourceRequestHandler.handleRequest(
-				mockHttpServletRequest(_TRANSLATABLE_JS_URI, null));
+				mockHttpServletRequest(_URI_JS_TRANSLATABLE, null));
 
 		Assert.assertNull(frontendResource.getETag());
 		Assert.assertFalse(frontendResource.isImmutable());
@@ -175,14 +176,14 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		// Unhashed files
 
 		_assertRevalidated(
-			javaScriptFrontendResourceRequestHandler, _JS_URI,
+			javaScriptFrontendResourceRequestHandler, _URI_JS,
 			ContentTypes.APPLICATION_JAVASCRIPT,
 			_CLIENT_EXTENSION_JS_FILES_MAX_AGE);
 		_assertRevalidated(
-			mapFrontendResourceRequestHandler, _MAP_URI,
+			mapFrontendResourceRequestHandler, _URI_MAP,
 			ContentTypes.APPLICATION_JSON, _CLIENT_EXTENSION_JS_FILES_MAX_AGE);
 		_assertRevalidated(
-			styleSheetFrontendResourceRequestHandler, _CSS_URI,
+			styleSheetFrontendResourceRequestHandler, _URI_CSS,
 			ContentTypes.TEXT_CSS, _CLIENT_EXTENSION_CSS_STYLE_SHEETS_MAX_AGE);
 	}
 
@@ -201,7 +202,7 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 		FrontendResource frontendResource =
 			frontendResourceRequestHandler.handleRequest(httpServletRequest);
 
-		Assert.assertEquals(_HASH, frontendResource.getETag());
+		Assert.assertEquals("0123456789abcdef", frontendResource.getETag());
 		Assert.assertTrue(frontendResource.isImmutable());
 	}
 
@@ -301,6 +302,9 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 	}
 
 	private ThemeLocalService _mockThemeLocalService() throws Exception {
+		ThemeLocalService themeLocalService = Mockito.mock(
+			ThemeLocalService.class);
+
 		Theme theme = Mockito.mock(Theme.class);
 
 		Mockito.when(
@@ -315,9 +319,6 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 			"/o/classic-theme"
 		);
 
-		ThemeLocalService themeLocalService = Mockito.mock(
-			ThemeLocalService.class);
-
 		Mockito.when(
 			themeLocalService.getTheme(COMPANY_ID, _THEME_ID)
 		).thenReturn(
@@ -331,31 +332,29 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 
 	private static final long _CLIENT_EXTENSION_JS_FILES_MAX_AGE = 10;
 
-	private static final String _CSS_URI =
-		"/o/my-client-extension/css/main.css";
-
-	private static final String _DXP_JS_URI = "/o/frontend-js-web/index.js";
-
-	private static final String _HASH = "0123456789abcdef";
-
-	private static final String _HASHED_CSS_URI =
-		"/o/my-client-extension/css/main.0123456789abcdef.css";
-
-	private static final String _HASHED_JS_URI =
-		"/o/my-client-extension/js/main.0123456789abcdef.js";
-
-	private static final String _JS_URI = "/o/my-client-extension/js/main.js";
-
-	private static final String _MAP_URI =
-		"/o/my-client-extension/js/main.js.map";
-
 	private static final String _THEME_ID = "classic_WAR_classictheme";
 
-	private static final String _TOKENIZABLE_CSS_URI =
+	private static final String _URI_CSS =
+		"/o/my-client-extension/css/main.css";
+
+	private static final String _URI_CSS_TOKENIZABLE =
 		"/o/my-client-extension/css/tokenizable.css";
 
-	private static final String _TRANSLATABLE_JS_URI =
+	private static final String _URI_DXP_JS = "/o/frontend-js-web/index.js";
+
+	private static final String _URI_HASHED_CSS =
+		"/o/my-client-extension/css/main.0123456789abcdef.css";
+
+	private static final String _URI_HASHED_JS =
+		"/o/my-client-extension/js/main.0123456789abcdef.js";
+
+	private static final String _URI_JS = "/o/my-client-extension/js/main.js";
+
+	private static final String _URI_JS_TRANSLATABLE =
 		"/o/my-client-extension/js/translatable.js";
+
+	private static final String _URI_MAP =
+		"/o/my-client-extension/js/main.js.map";
 
 	private static final Pattern _defaultImmutableFilePattern = Pattern.compile(
 		"[^/]+\\.([0-9a-f]{16,64})\\.[^./]+$");
