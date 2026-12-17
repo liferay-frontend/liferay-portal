@@ -57,6 +57,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.Deflater;
 import java.util.zip.GZIPOutputStream;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -97,7 +98,10 @@ public class FrontendResourceFilter extends BasePortalFilter {
 	}
 
 	@Activate
-	protected void activate() {
+	protected void activate(BundleContext bundleContext) {
+		_clientExtensionFilesRegistry = new ClientExtensionFilesRegistry(
+			bundleContext, _configurationProvider, _portal);
+
 		_gZipBytesPortalCache = PortalCacheHelperUtil.getPortalCache(
 			PortalCacheManagerNames.SINGLE_VM, _GZIP_BYTES_PORTAL_CACHE_NAME);
 
@@ -150,6 +154,8 @@ public class FrontendResourceFilter extends BasePortalFilter {
 
 	@Deactivate
 	protected void deactivate() {
+		_clientExtensionFilesRegistry.close();
+
 		_frontendResourceRequestHandlers.set(Collections.emptyList());
 
 		if (_gZipBytesPortalCache != null) {
@@ -357,7 +363,6 @@ public class FrontendResourceFilter extends BasePortalFilter {
 	private static final String _GZIP_BYTES_PORTAL_CACHE_NAME =
 		FrontendResourceFilter.class.getName() + "._gZipBytesPortalCache";
 
-	@Reference
 	private ClientExtensionFilesRegistry _clientExtensionFilesRegistry;
 
 	@Reference
