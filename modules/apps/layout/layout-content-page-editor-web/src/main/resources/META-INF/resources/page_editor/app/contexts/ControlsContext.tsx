@@ -408,9 +408,9 @@ const MultiSelectProvider = ({children}: {children: React.ReactNode}) => {
 
 const ControlsProvider = ({
 	activeInitialState = ACTIVE_INITIAL_STATE,
+	children,
 	highlightInitialState = HIGHLIGHT_INITIAL_STATE,
 	hoverInitialState = HOVER_INITIAL_STATE,
-	children,
 }: {
 	activeInitialState?: ControlsState;
 	children: React.ReactNode;
@@ -519,9 +519,9 @@ const useSelectItem = () => {
 		(
 			itemId: string | null,
 			{
-				parentId = null,
 				itemType = ITEM_TYPES.layoutDataItem,
 				origin = null,
+				parentId = null,
 			}: {
 				itemType?: ItemType | null;
 				origin?: ItemActivationOrigin | null;

@@ -167,15 +167,15 @@ function VerticalNav<T extends Record<string, any> | string>(
 };
 
 function VerticalNav<T extends Record<string, any> | string>({
-	active,
 	activation = 'manual',
+	active,
 	'aria-label': ariaLabel,
 	children,
 	collapse,
 	decorated,
+	defaultExpandedKeys = new Set(),
 	displayKeyboardArrowsIndicator = false,
 	displayType = 'transparent',
-	defaultExpandedKeys = new Set(),
 	'expandedKeys': externalExpandedKeys,
 	'itemAriaCurrent': ariaCurrent = true,
 	items,

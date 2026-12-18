@@ -13,7 +13,9 @@ import React, {useContext} from 'react';
 import {SidebarContext} from '../Sidebar';
 
 const Subscribe = ({disabled, icon, label, url}: IProps) => {
-	const {fetchData} = useContext(SidebarContext);
+	const {fetchData} = useContext(SidebarContext) as {
+		fetchData: () => Promise<void>;
+	};
 
 	const handleSubscribe = async (): Promise<void> => {
 		if (disabled) {

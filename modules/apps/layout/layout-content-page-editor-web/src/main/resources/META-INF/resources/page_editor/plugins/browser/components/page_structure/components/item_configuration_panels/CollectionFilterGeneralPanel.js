@@ -244,8 +244,8 @@ CollectionFilterGeneralPanel.propTypes = {
 
 function filterSupportedFilters({
 	collectionFilters,
-	targetCollections = [],
 	filterableCollections,
+	targetCollections = [],
 }) {
 	if (isEmptyArray(targetCollections)) {
 		return {};

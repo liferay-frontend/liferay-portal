@@ -130,8 +130,8 @@ function MockRulesContextProvider({
 }
 
 const renderComponent = ({
-	rules = [],
 	editingRule = DEFAULT_RULE,
+	rules = [],
 }: {
 	editingRule?: Rule;
 	rules?: Array<any>;

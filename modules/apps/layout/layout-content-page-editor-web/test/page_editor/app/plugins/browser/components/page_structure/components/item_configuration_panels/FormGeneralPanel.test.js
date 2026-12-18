@@ -104,10 +104,10 @@ const UNMAPPED_FORM_ITEM = {
 };
 
 const renderComponent = ({
+	fragmentEntryLinks,
 	item = MAPPED_FORM_ITEM,
 	items,
 	successMessage,
-	fragmentEntryLinks,
 } = {}) => {
 	const mockDispatch = jest.fn((a) => {
 		if (typeof a === 'function') {

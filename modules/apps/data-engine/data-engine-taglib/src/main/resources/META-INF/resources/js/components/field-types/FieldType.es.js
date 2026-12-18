@@ -40,15 +40,15 @@ const FieldType = (props) => {
 		description,
 		disabled,
 		dragAlignment = 'left',
-		draggable = true,
 		dragType = DRAG_TYPES.DRAG_FIELD_TYPE_ADD,
+		draggable = true,
 		icon,
 		label,
 		name,
-		required,
 		onClick,
 		onDelete,
 		onDoubleClick,
+		required,
 	} = props;
 
 	const setKeyboardDNDSourceItem = useSetKeyboardDNDSourceItem();

@@ -50,8 +50,8 @@ const mockFilteredTabs = [
 ];
 
 function renderSearchResultsPanel({
-	loading = false,
 	filteredTabs = mockFilteredTabs,
+	loading = false,
 	searchValue = 'test',
 	viewMarketplace = true,
 } = {}) {

@@ -53,17 +53,17 @@ const isValidTarget = (sources, parent) =>
 	);
 
 const MillerColumnsColumn = ({
-	createPageTemplateURL,
-	getPageTemplateCollectionsURL,
-	getItemActionsURL,
 	columnItems = [],
 	columnsContainer,
+	createPageTemplateURL,
+	getItemActionsURL,
+	getItemChildren,
+	getPageTemplateCollectionsURL,
+	index,
 	isLayoutSetPrototype,
 	items,
 	namespace,
 	onItemDrop,
-	getItemChildren,
-	index,
 	rtl,
 }) => {
 	const ref = useRef();

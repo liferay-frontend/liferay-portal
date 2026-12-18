@@ -12,8 +12,8 @@ import filterConstants from '../../shared/components/filter/util/filterConstants
 import {getVelocityUnits} from './util/velocityUnitUtil.es';
 
 export default function VelocityUnitFilter({
-	disabled,
 	className,
+	disabled,
 	filterKey = filterConstants.velocityUnit.key,
 	options = {},
 	prefixKey = '',

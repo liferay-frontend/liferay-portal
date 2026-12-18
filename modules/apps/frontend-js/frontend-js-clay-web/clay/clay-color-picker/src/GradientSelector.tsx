@@ -87,8 +87,8 @@ const useIsomorphicLayoutEffect =
 function ClayColorPickerGradientSelector({
 	ariaLabels,
 	color,
-	onChange = () => {},
 	hue = 0,
+	onChange = () => {},
 }: Props) {
 	const containerRef = React.useRef<HTMLDivElement>(null);
 	const selectorActiveRef = React.useRef<boolean>(false);

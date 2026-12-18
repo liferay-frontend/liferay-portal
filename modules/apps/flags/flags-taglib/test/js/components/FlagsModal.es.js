@@ -22,8 +22,8 @@ function _renderFlagsModalComponent({
 	handleSubmit = () => {},
 	isSending = false,
 	pathTermsOfUse = '/',
-	selectedReason = 'value',
 	reasons = {value: 'text', value2: 'text2'},
+	selectedReason = 'value',
 	signedIn = true,
 	status = STATUS_REPORT,
 } = {}) {

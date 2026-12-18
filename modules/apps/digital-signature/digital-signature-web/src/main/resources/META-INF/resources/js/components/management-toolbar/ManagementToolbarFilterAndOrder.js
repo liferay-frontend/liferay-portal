@@ -33,7 +33,7 @@ export default function ManagementToolbarFilterAndOrder({
 	disabled,
 	filters = [],
 }) {
-	const [{filters: appliedFilters = {}, defaultSort, sort}, dispatch] =
+	const [{defaultSort, filters: appliedFilters = {}, sort}, dispatch] =
 		useContext(SearchContext);
 	const [localFilters, setLocalFilters] = useState(appliedFilters);
 	const [isDropDownActive, setDropDownActive] = useState(false);

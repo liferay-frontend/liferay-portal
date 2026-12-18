@@ -24,8 +24,8 @@ const AssignModal: React.FC<
 	{children?: React.ReactNode | undefined} & IAssignModalProps
 > = ({observer, onCancel, onSubmit, property}) => {
 	const {
-		name,
 		dataSources: [{siteIds: initialSiteIds}],
+		name,
 	} = property;
 
 	const [submitting, setSubmitting] = useState(false);

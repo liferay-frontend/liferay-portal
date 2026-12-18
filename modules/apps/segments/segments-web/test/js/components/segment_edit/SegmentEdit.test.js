@@ -55,12 +55,12 @@ jest.mock('frontend-js-web', () => ({
 }));
 
 function _renderSegmentEditComponent({
-	source = undefined,
-	redirect = DEFAULT_REDIRECT,
-	hasUpdatePermission = undefined,
 	contributors = undefined,
-	showInEditMode = undefined,
+	hasUpdatePermission = undefined,
 	isSegmentationEnabled = true,
+	redirect = DEFAULT_REDIRECT,
+	showInEditMode = undefined,
+	source = undefined,
 } = {}) {
 	return render(
 		<SegmentEdit

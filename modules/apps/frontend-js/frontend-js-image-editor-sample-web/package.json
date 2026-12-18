@@ -3,7 +3,7 @@
 		"@clayui/modal": "^3.167.0",
 		"@liferay/frontend-js-image-editor-web": "*",
 		"frontend-js-web": "*",
-		"react": "18.2.0"
+		"react": "18.3.1"
 	},
 	"main": "js/App.js",
 	"name": "@liferay/frontend-js-image-editor-sample-web",

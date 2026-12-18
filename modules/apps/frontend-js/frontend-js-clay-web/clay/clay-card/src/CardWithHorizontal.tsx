@@ -87,8 +87,8 @@ interface IProps extends React.BaseHTMLAttributes<HTMLDivElement> {
 }
 
 export function ClayCardWithHorizontal({
-	'aria-label': ariaLabel,
 	actions,
+	'aria-label': ariaLabel,
 	checkboxProps = {},
 	disabled,
 	dropDownTriggerProps = {

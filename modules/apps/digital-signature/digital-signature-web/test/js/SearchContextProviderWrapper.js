@@ -10,9 +10,9 @@ import SearchContext, {
 } from '../../src/main/resources/META-INF/resources/js/components/management-toolbar/SearchContext';
 
 export default function SearchContextProviderWrapper({
-	dispatch = jest.fn(),
 	children,
 	defaultQuery = {},
+	dispatch = jest.fn(),
 }) {
 	const [query, setQuery] = useState(defaultQuery);
 

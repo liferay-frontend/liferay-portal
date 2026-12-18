@@ -13,14 +13,14 @@
 		"@liferay/frontend-data-set-web": "*",
 		"@liferay/frontend-js-item-selector-web": "*",
 		"@liferay/object-js-components-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"data-engine-js-components-web": "*",
 		"dynamic-data-mapping-form-field-type": "*",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
-		"libphonenumber-js": "1.12.42",
-		"react": "18.2.0",
-		"react-dom": "18.2.0"
+		"libphonenumber-js": "1.13.18",
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
 	},
 	"jest": {
 		"setupFiles": [

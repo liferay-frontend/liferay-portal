@@ -217,10 +217,10 @@ export default function ({
 	const _handleFormikSubmit = async (values, actions) => {
 		const {
 			attributes = {},
+			embeddingVectorDimensions,
 			languageIds,
 			modelClassNames,
 			providerName,
-			embeddingVectorDimensions,
 		} = values.textEmbeddingProviderConfigurationJSONs[0];
 
 		const {

@@ -20,14 +20,14 @@ const normalizeField = ({key, label}) => ({
 });
 
 function MappingPanel({
-	isActive = false,
-	name,
-	fields,
+	clearSelectionOnClose = false,
 	field: initialField,
 	fieldTypes = [],
-	source,
+	fields,
+	isActive = false,
+	name,
 	onSelect = noop,
-	clearSelectionOnClose = false,
+	source,
 }) {
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [fieldValue, setFieldValue] = useState(

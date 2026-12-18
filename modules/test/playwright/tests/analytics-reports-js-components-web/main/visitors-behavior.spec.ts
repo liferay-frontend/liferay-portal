@@ -42,9 +42,9 @@ let individualIdentities;
 let individuals;
 
 async function expectMatchingChartData({
+	chartLegends,
 	expectedResult,
 	individual,
-	chartLegends,
 	metricType = MetricType.Views,
 	page,
 	rangeSelector,

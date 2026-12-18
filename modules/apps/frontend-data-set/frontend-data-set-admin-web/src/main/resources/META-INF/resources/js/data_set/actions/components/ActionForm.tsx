@@ -599,9 +599,6 @@ const ActionForm = ({
 											? ITEM_ACTION_TARGETS
 											: ACTION_TARGETS
 									}
-									placeholder={Liferay.Language.get(
-										'please-select-an-option'
-									)}
 									value={actionData.target}
 								/>
 							</ClayForm.Group>
@@ -630,9 +627,6 @@ const ActionForm = ({
 											label: method,
 											value: method,
 										}))}
-										placeholder={Liferay.Language.get(
-											'please-select-an-option'
-										)}
 										value={actionData.method}
 									/>
 								</ClayForm.Group>
@@ -657,9 +651,6 @@ const ActionForm = ({
 											})
 										}
 										options={MODAL_SIZES}
-										placeholder={Liferay.Language.get(
-											'please-select-an-option'
-										)}
 										value={actionData.modalSize}
 									/>
 								</ClayForm.Group>

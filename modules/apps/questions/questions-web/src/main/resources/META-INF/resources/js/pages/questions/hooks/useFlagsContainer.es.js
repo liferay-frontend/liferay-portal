@@ -14,8 +14,8 @@ const useFlagsContainer = ({
 	content = {},
 	context,
 	onlyIcon = true,
-	showIcon,
 	questionId,
+	showIcon,
 }) => {
 	const [reportedThreads, setReportedThreads] = useState({});
 	const {context: flagsContext, props: flagsProps} =

@@ -48,8 +48,8 @@ const originalLanguageGet = (
 function mockPage({
 	items = [OBJECT_DEFINITION],
 	lastPage = 1,
-	totalCount = 1,
 	once = true,
+	totalCount = 1,
 }) {
 	const response = {json: async () => ({items, lastPage, totalCount})};
 

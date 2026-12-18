@@ -30,10 +30,10 @@ const STATE = {
 };
 
 const renderComponent = ({
-	state = STATE,
 	dispatch = () => {},
 	itemConfig = {},
 	itemType = '',
+	state = STATE,
 }) =>
 	render(
 		<StoreAPIContextProvider

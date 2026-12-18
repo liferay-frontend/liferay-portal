@@ -43,8 +43,8 @@ const TestComponent = ({
 		objectLayoutId: '123',
 		objectRelationships: [],
 	},
-	onClose = mockOnClose,
 	observer = mockObserver,
+	onClose = mockOnClose,
 }) => {
 	return (
 		<LayoutContextProvider value={initialState}>

@@ -12,11 +12,11 @@ import SidebarPanel from '../../SidebarPanel';
 import BaseActionsInfo from '../shared-components/BaseActionsInfo';
 
 const ActionsInfo = ({
-	identifier,
-	index,
 	executionTypeInput = () => {
 		'';
 	},
+	identifier,
+	index,
 	sectionsLength,
 	setSections,
 }) => {

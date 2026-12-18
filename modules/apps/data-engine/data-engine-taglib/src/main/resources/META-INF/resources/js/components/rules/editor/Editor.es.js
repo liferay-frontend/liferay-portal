@@ -358,7 +358,7 @@ const reducer = (state, action) => {
 	}
 };
 
-const transformConditions = ({operator, operands: [left, right]}, fields) => {
+const transformConditions = ({operands: [left, right], operator}, fields) => {
 
 	// When the left operator is a type `user` the backend does not return
 	// the two operators, only the right operator.

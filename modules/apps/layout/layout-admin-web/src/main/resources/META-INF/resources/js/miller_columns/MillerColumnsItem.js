@@ -109,14 +109,14 @@ const noop = () => {};
 
 const MillerColumnsItem = ({
 	createPageTemplateURL,
-	getPageTemplateCollectionsURL,
 	getItemActionsURL,
+	getItemChildren = noop,
+	getPageTemplateCollectionsURL,
 	isLayoutSetPrototype,
 	item,
 	items,
 	namespace,
 	onItemDrop = noop,
-	getItemChildren = noop,
 	rtl,
 }) => {
 	const {

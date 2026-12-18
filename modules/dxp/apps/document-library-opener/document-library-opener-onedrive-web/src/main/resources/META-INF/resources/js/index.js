@@ -165,8 +165,8 @@ export class DocumentLibraryOpener {
 		dialogMessage = Liferay.Language.get(
 			'you-are-being-redirected-to-an-external-editor-to-edit-this-document'
 		),
-		statusURL,
 		refresh = false,
+		statusURL,
 	}) {
 		this._refreshAfterNavigate = refresh;
 

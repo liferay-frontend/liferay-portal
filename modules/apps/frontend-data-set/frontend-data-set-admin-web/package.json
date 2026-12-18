@@ -26,12 +26,12 @@
 		"@clayui/tooltip": "^3.167.0",
 		"@liferay/frontend-data-set-web": "*",
 		"@liferay/layout-js-components-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"fuzzy": "0.1.3",
-		"jest-fetch-mock": "3.0.3",
-		"react": "18.2.0"
+		"jest-fetch-mock": "3.2.0",
+		"react": "18.3.1"
 	},
 	"main": "js/index.ts",
 	"name": "@liferay/frontend-data-set-admin-web",

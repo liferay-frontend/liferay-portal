@@ -603,7 +603,7 @@ export default function ObjectFieldFormBase({
 								...newObjectFieldSettings,
 								{
 									name: 'output',
-									value,
+									value: value as number | string,
 								},
 							],
 						});
@@ -615,7 +615,7 @@ export default function ObjectFieldFormBase({
 									...newObjectFieldSettings,
 									{
 										name: 'output',
-										value,
+										value: value as number | string,
 									},
 								],
 							});

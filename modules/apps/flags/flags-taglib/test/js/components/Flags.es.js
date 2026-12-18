@@ -20,9 +20,9 @@ const formDataToObject = (formData) =>
 	);
 
 function _renderFlagsComponent({
+	baseData = {},
 	captchaURI = '',
 	companyName = 'Liferay',
-	baseData = {},
 	onlyIcon = false,
 	pathTermsOfUse = '/',
 	reasons = {value: 'text', value2: 'text2'},

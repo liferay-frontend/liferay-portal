@@ -53,10 +53,10 @@ const noop = () => {};
 export default function ScheduleModal({
 	callback = noop,
 	displayDate: initialDisplayDate,
-	scheduled,
-	timeZone,
 	observer,
 	onModalClose = noop,
+	scheduled,
+	timeZone,
 }) {
 	const [displayDate, setDisplayDate] = useState(
 		scheduled ? initialDisplayDate : ''

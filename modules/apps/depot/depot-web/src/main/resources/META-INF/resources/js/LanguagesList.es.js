@@ -17,12 +17,12 @@ const noop = () => {};
 
 const LanguagesList = ({
 	defaultLocaleId,
-	locales,
 	isEditable = false,
-	onMakeDefault = noop,
+	locales,
+	moveItem = noop,
 	onEditBtnClick = noop,
 	onItemDrop = noop,
-	moveItem = noop,
+	onMakeDefault = noop,
 }) => {
 	const managerRef = useRef(createDndContext(HTML5Backend));
 

@@ -15,7 +15,7 @@ import AssigneeFilter from '../../../../filter/AssigneeFilter.es';
 import ProcessStepFilter from '../../../../filter/ProcessStepFilter.es';
 import {ModalContext} from '../../ModalProvider.es';
 
-function Header({items = [], instanceIds, totalCount, withoutUnassigned}) {
+function Header({instanceIds, items = [], totalCount, withoutUnassigned}) {
 	const {userId, userName} = useContext(AppContext);
 	const filterKeys = ['processStep', 'assignee'];
 	const prefixKey = 'bulk';

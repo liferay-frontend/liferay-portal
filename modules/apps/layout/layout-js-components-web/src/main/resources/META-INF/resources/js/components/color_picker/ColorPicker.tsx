@@ -68,9 +68,9 @@ export default function ColorPicker({
 	field,
 	labelAfter,
 	onValueSelect,
+	restoreButtonLabel = Liferay.Language.get('clear-selection'),
 	showLabel = true,
 	tokenValues,
-	restoreButtonLabel = Liferay.Language.get('clear-selection'),
 	value,
 }: Props) {
 	const colors: ColorCategoryMap = {};

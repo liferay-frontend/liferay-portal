@@ -82,12 +82,12 @@ const noop = () => {};
 
 const MillerColumns = ({
 	createPageTemplateURL,
-	getPageTemplateCollectionsURL,
 	getItemActionsURL,
+	getItemChildren,
+	getPageTemplateCollectionsURL,
 	isLayoutSetPrototype,
 	namespace,
 	onColumnsChange = noop,
-	getItemChildren,
 	rtl,
 	saveData = noop,
 	searchContainer,

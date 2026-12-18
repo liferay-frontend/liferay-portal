@@ -43,8 +43,8 @@ interface IProps extends Translations {
 const noop = () => {};
 
 export default function TranslationAdminContent({
-	ariaLabels,
 	activeLanguageIds: initialActiveLanguageIds = [],
+	ariaLabels,
 	availableLocales: initialAvailableLocales = [],
 	defaultLanguageId,
 	onAddLocale = noop,

@@ -6,12 +6,12 @@
 import './static-env-utils';
 
 (function setupIntersectionObserverMock({
-	root = null,
-	rootMargin = '',
-	thresholds = [],
 	disconnect = () => null,
 	observe = () => null,
+	root = null,
+	rootMargin = '',
 	takeRecords = () => null,
+	thresholds = [],
 	unobserve = () => null,
 } = {}) {
 	class MockIntersectionObserver {

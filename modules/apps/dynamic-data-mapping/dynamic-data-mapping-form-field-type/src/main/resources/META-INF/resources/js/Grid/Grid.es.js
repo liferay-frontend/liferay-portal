@@ -125,11 +125,11 @@ const Grid = ({
 const Main = ({
 	columns,
 	name,
-	readOnly,
-	rows,
+	onBlur,
 	onChange,
 	onFocus,
-	onBlur,
+	readOnly,
+	rows,
 	value = {},
 	...otherProps
 }) => {

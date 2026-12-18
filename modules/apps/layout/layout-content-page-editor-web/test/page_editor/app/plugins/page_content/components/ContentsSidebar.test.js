@@ -120,8 +120,8 @@ const DEFAULT_LAYOUT_DATA = {
 
 const renderPageContent = ({
 	fragmentEntryLinks = FRAGMENT_ENTRY_LINKS,
-	pageContents = PAGE_CONTENTS,
 	languageId = 'en_US',
+	pageContents = PAGE_CONTENTS,
 	segmentsExperienceId = '0',
 } = {}) => {
 	State.writeAtom(pageContentsAtom, {

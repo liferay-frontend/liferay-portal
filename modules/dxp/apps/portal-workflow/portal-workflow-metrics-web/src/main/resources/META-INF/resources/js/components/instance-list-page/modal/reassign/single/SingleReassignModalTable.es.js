@@ -45,9 +45,9 @@ function AssigneeInput({setAssigneeId, taskId}) {
 function Item({
 	assigneePerson = {name: Liferay.Language.get('unassigned')},
 	id,
+	label,
 	objectReviewed: {assetTitle, assetType},
 	setAssigneeId,
-	label,
 	workflowInstanceId,
 }) {
 	return (

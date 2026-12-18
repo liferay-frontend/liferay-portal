@@ -151,9 +151,9 @@ export default function FragmentList({
 						hierarchy,
 						itemId,
 						name,
+						position,
 						renderTime,
 						warnings = [],
-						position,
 					} = fragment;
 
 					return (

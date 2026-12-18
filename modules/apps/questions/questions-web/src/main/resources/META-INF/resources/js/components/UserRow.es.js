@@ -11,7 +11,7 @@ import UserIcon from './UserIcon.es';
 import UserPopover from './UserPopover.es';
 
 export default withRouter(
-	({creator = {}, statistics, hasCompanyMx, companyName}) => {
+	({companyName, creator = {}, hasCompanyMx, statistics}) => {
 		return (
 			<Link
 				className="align-items-center border-0 btn btn-block btn-secondary d-flex position-relative questions-user text-left text-md-right"

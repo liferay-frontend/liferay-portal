@@ -21,10 +21,10 @@ const UNMAPPED_OPTION = {
 
 export default function MappingFieldSelector({
 	className,
+	defaultLabel,
 	fieldType,
 	fields,
 	label = Liferay.Language.get('field'),
-	defaultLabel,
 	onValueSelect,
 	value,
 }) {

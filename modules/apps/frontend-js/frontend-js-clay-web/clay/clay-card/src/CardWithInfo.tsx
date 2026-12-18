@@ -135,8 +135,8 @@ interface IProps extends React.BaseHTMLAttributes<HTMLDivElement> {
 }
 
 export function ClayCardWithInfo({
-	'aria-label': ariaLabel,
 	actions,
+	'aria-label': ariaLabel,
 	checkboxProps = {},
 	description,
 	disabled,

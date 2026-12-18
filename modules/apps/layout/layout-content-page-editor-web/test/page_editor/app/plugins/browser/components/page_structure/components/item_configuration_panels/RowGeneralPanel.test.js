@@ -51,9 +51,9 @@ const STATE = {
 
 const renderComponent = ({
 	config = ITEM_CONFIG,
-	state = STATE,
 	contextState = RESIZE_CONTEXT_STATE,
 	dispatch = () => {},
+	state = STATE,
 } = {}) =>
 	render(
 		<StoreAPIContextProvider

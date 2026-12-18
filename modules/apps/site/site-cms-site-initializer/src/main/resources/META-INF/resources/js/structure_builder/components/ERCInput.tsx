@@ -14,11 +14,11 @@ import HelpTooltipIcon from '../../common/components/forms/HelpTooltipIcon';
 export default function ERCInput({
 	disabled,
 	error,
-	onValueChange,
-	value: initialValue,
 	helpText = Liferay.Language.get(
 		'unique-key-for-referencing-the-object-definition'
 	),
+	onValueChange,
+	value: initialValue,
 }: {
 	disabled?: boolean;
 	error?: string;

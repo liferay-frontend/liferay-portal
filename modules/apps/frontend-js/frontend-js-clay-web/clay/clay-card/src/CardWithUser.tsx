@@ -123,8 +123,8 @@ type RadioProps = {
 };
 
 export function ClayCardWithUser({
-	'aria-label': ariaLabel,
 	actions,
+	'aria-label': ariaLabel,
 	checkboxProps = {},
 	description,
 	disabled,
@@ -134,16 +134,16 @@ export function ClayCardWithUser({
 	href,
 	name,
 	onSelectChange,
+	radioProps = {name: '', value: ''},
+	selectableType,
 	selected = false,
 	spritemap,
 	stickerTitle,
-	selectableType,
-	radioProps = {name: '', value: ''},
-	userImageAlt = 'thumbnail',
+	truncate = true,
 	userDisplayType,
+	userImageAlt = 'thumbnail',
 	userImageSrc,
 	userSymbol = 'user',
-	truncate = true,
 	...otherProps
 }: IProps & (RadioProps | CheckboxProps)) {
 	const content = (

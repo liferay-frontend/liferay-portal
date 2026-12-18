@@ -69,7 +69,7 @@ export default function deleteItem({itemIds, selectItems = () => {}}) {
 				layoutData,
 				onNetworkStatus: dispatch,
 				segmentsExperienceId,
-			}).then(async ({portletIds = [], layoutData: nextLayoutData}) => {
+			}).then(async ({layoutData: nextLayoutData, portletIds = []}) => {
 				const nextItemId = getPreviousItemId(
 					itemIds,
 					layoutData.items,
@@ -204,7 +204,7 @@ async function markItemForDeletion({
 function findPortletIds(itemId, layoutData, fragmentEntryLinks) {
 	const item = layoutData.items[itemId];
 
-	const {config = {}, children = []} = item;
+	const {children = [], config = {}} = item;
 
 	if (
 		item.type === LAYOUT_DATA_ITEM_TYPES.fragment &&

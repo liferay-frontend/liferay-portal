@@ -144,8 +144,8 @@ const ActivableTopperEmpty = ({
 	isActive,
 	isHovered,
 	item,
-	options = [],
 	itemElement,
+	options = [],
 	shouldIgnoreEvents = () => {},
 }) => {
 	const containerRef = useRef(null);

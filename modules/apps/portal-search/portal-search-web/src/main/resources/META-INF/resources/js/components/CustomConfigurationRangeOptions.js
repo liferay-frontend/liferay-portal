@@ -112,10 +112,10 @@ function Inputs({index, namespace, onInputSetItemChange, value}) {
 }
 
 function CustomConfigurationRangeOptions({
-	rangesInputName = 'ranges',
-	rangesIndexInputName = 'rangesIndexes',
-	rangesJSONArray = DEFAULT_RANGES_JSON_ARRAY,
 	namespace = '',
+	rangesIndexInputName = 'rangesIndexes',
+	rangesInputName = 'ranges',
+	rangesJSONArray = DEFAULT_RANGES_JSON_ARRAY,
 }) {
 	const {
 		getInputSetItemProps,

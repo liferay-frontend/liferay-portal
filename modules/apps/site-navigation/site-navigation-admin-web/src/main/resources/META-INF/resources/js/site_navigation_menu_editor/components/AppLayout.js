@@ -25,11 +25,11 @@ import KeyboardMovementText from './KeyboardMovementText';
 const DEFAULT_SIDEBAR_PANELS = [];
 
 export function AppLayout({
+	configButtonRef,
 	contentChildren,
+	sidebarPanelRef,
 	sidebarPanels = DEFAULT_SIDEBAR_PANELS,
 	toolbarChildren,
-	sidebarPanelRef,
-	configButtonRef,
 }) {
 	const setSidebarPanelId = useSetSidebarPanelId();
 	const sidebarPanelId = useSidebarPanelId();

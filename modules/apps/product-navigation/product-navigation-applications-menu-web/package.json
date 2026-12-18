@@ -12,12 +12,12 @@
 		"@clayui/tabs": "^3.167.0",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/layout-js-components-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"prop-types": "15.7.2",
-		"react": "18.2.0",
-		"react-dom": "18.2.0"
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
 	},
 	"main": "js/index.ts",
 	"name": "product-navigation-applications-menu-web",

@@ -207,8 +207,8 @@ export function ListWithItems({
 	className,
 	itemIdentifier = 'id',
 	items = [],
-	selectedItemsMap = {},
 	onSelectedItemsChange,
+	selectedItemsMap = {},
 	spritemap,
 	...otherProps
 }: IProps) {

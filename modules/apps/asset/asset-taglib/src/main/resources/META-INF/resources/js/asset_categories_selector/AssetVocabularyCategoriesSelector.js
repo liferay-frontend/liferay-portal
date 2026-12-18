@@ -18,11 +18,11 @@ import React, {useEffect, useRef, useState} from 'react';
 import getCreateCategoryItem from './getCreateCategoryItem';
 
 function AssetVocabulariesCategoriesSelector({
-	id,
-	isValid = true,
 	formGroupClassName = '',
 	groupIds = [],
+	id,
 	inputName,
+	isValid = true,
 	label,
 	onSelectedItemsChange = () => {},
 	required,

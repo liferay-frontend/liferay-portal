@@ -49,12 +49,12 @@ const normalizeValues = (value: Values | '') => {
 
 export default function MultiselectPicklist({
 	errorMessage,
+	id,
 	label,
 	localizedObjectField,
 	localizedValue = {},
 	name,
 	onChange,
-	id,
 	options = [],
 	placeholder = Liferay.Language.get('choose-an-option'),
 	readOnly = false,
