@@ -9,21 +9,27 @@ import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfigu
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 import java.net.URL;
 import java.net.URLConnection;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 import java.util.Dictionary;
 import java.util.Map;
@@ -93,6 +99,24 @@ public class ClientExtensionFilesRegistry {
 		_serviceTrackerMap.close();
 	}
 
+	public String getETag(String fileURI, URL url) {
+		DataBag dataBag = _serviceTrackerMap.getService(
+			FrontendJSWebUtil.getServletContextPathFromFileURI(
+				fileURI, _portal));
+
+		if ((dataBag == null) || (url == null)) {
+			return null;
+		}
+
+		String contentHash = dataBag._getContentHash(url);
+
+		if (contentHash == null) {
+			return null;
+		}
+
+		return StringBundler.concat("W/\"", contentHash, StringPool.QUOTE);
+	}
+
 	public String getHash(
 		HttpServletRequest httpServletRequest, String fileURI) {
 
@@ -147,7 +171,18 @@ public class ClientExtensionFilesRegistry {
 			return matcher.group(1);
 		}
 
-		return _getLastModifiedHash(dataBag._servletContext, path);
+		try {
+			return dataBag._getContentHash(
+				dataBag._servletContext.getResource(StringPool.SLASH + path));
+		}
+		catch (IOException ioException) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(
+					"Unable to get the content hash of " + path, ioException);
+			}
+
+			return null;
+		}
 	}
 
 	public boolean isClientExtensionFileURI(String fileURI) {
@@ -171,40 +206,55 @@ public class ClientExtensionFilesRegistry {
 			_servletContext = servletContext;
 		}
 
-		private final String _immutableFilePattern;
-		private final ServletContext _servletContext;
-
-	}
-
-	private String _getLastModifiedHash(
-		ServletContext servletContext, String path) {
-
-		try {
-			URL url = servletContext.getResource(StringPool.SLASH + path);
-
+		private String _getContentHash(URL url) {
 			if (url == null) {
 				return null;
 			}
 
-			URLConnection urlConnection = url.openConnection();
+			try {
+				URLConnection urlConnection = url.openConnection();
 
-			long lastModified = urlConnection.getLastModified();
+				long lastModified = urlConnection.getLastModified();
 
-			if (lastModified == 0) {
+				String key = url.toString();
+
+				ContentHash contentHash = _contentHashes.get(key);
+
+				if ((contentHash != null) &&
+					(contentHash._lastModified == lastModified)) {
+
+					return contentHash._hash;
+				}
+
+				MessageDigest messageDigest = MessageDigest.getInstance(
+					"SHA-256");
+
+				try (InputStream inputStream = url.openStream()) {
+					messageDigest.update(inputStream.readAllBytes());
+				}
+
+				String hash = StringUtil.bytesToHexString(
+					messageDigest.digest());
+
+				_contentHashes.put(key, new ContentHash(hash, lastModified));
+
+				return hash;
+			}
+			catch (IOException | NoSuchAlgorithmException exception) {
+				if (_log.isDebugEnabled()) {
+					_log.debug(
+						"Unable to get the content hash of " + url, exception);
+				}
+
 				return null;
 			}
-
-			return Long.toHexString(lastModified);
 		}
-		catch (IOException ioException) {
-			if (_log.isDebugEnabled()) {
-				_log.debug(
-					"Unable to get the last modified time of " + path,
-					ioException);
-			}
 
-			return null;
-		}
+		private final Map<String, ContentHash> _contentHashes =
+			new ConcurrentHashMap<>();
+		private final String _immutableFilePattern;
+		private final ServletContext _servletContext;
+
 	}
 
 	private Pattern _getPattern(String regex) {
@@ -238,5 +288,17 @@ public class ClientExtensionFilesRegistry {
 	private final Map<String, Pattern> _patterns = new ConcurrentHashMap<>();
 	private final Portal _portal;
 	private final ServiceTrackerMap<String, DataBag> _serviceTrackerMap;
+
+	private static class ContentHash {
+
+		private ContentHash(String hash, long lastModified) {
+			_hash = hash;
+			_lastModified = lastModified;
+		}
+
+		private final String _hash;
+		private final long _lastModified;
+
+	}
 
 }

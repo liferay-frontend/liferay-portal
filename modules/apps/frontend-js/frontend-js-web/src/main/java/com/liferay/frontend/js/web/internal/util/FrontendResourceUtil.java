@@ -5,7 +5,6 @@
 
 package com.liferay.frontend.js.web.internal.util;
 
-import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -26,31 +25,16 @@ public class FrontendResourceUtil {
 			return url.toString();
 		}
 
-		long lastModified = _getLastModified(url);
-
-		if (lastModified == 0) {
-			return null;
-		}
-
-		return url + StringPool.POUND + lastModified;
-	}
-
-	public static String getLastModifiedETag(URL url) {
-		long lastModified = _getLastModified(url);
-
-		if (lastModified == 0) {
-			return null;
-		}
-
-		return StringBundler.concat(
-			"W/\"", Long.toHexString(lastModified), StringPool.QUOTE);
-	}
-
-	private static long _getLastModified(URL url) {
 		try {
 			URLConnection urlConnection = url.openConnection();
 
-			return urlConnection.getLastModified();
+			long lastModified = urlConnection.getLastModified();
+
+			if (lastModified == 0) {
+				return null;
+			}
+
+			return url + StringPool.POUND + lastModified;
 		}
 		catch (IOException ioException) {
 			if (_log.isDebugEnabled()) {
@@ -58,7 +42,7 @@ public class FrontendResourceUtil {
 					"Unable to open URL connection for " + url, ioException);
 			}
 
-			return 0;
+			return null;
 		}
 	}
 

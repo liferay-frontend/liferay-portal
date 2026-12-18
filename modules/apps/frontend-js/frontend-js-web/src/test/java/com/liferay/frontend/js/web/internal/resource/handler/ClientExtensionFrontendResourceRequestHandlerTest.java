@@ -152,8 +152,7 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 					).build()));
 
 		Assert.assertEquals(
-			StringBundler.concat(
-				"W/\"", Long.toHexString(LAST_MODIFIED), "-44795a18\""),
+			StringBundler.concat("W/\"", _CONTENT_HASH, "-44795a18\""),
 			frontendResource.getETag());
 		Assert.assertFalse(frontendResource.isImmutable());
 		Assert.assertEquals(
@@ -223,8 +222,7 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 
 		Assert.assertEquals(contentType, frontendResource.getContentType());
 		Assert.assertEquals(
-			"W/\"" + Long.toHexString(LAST_MODIFIED) + "\"",
-			frontendResource.getETag());
+			"W/\"" + _CONTENT_HASH + "\"", frontendResource.getETag());
 		Assert.assertFalse(frontendResource.isImmutable());
 		Assert.assertEquals(maxAge, frontendResource.getMaxAge());
 		Assert.assertFalse(frontendResource.isPrivate());
@@ -260,6 +258,13 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 
 				return null;
 			}
+		);
+
+		Mockito.when(
+			clientExtensionFilesRegistry.getETag(
+				Mockito.anyString(), Mockito.any())
+		).thenReturn(
+			"W/\"" + _CONTENT_HASH + "\""
 		);
 
 		Mockito.when(
@@ -331,6 +336,8 @@ public class ClientExtensionFrontendResourceRequestHandlerTest
 	private static final long _CLIENT_EXTENSION_CSS_STYLE_SHEETS_MAX_AGE = 20;
 
 	private static final long _CLIENT_EXTENSION_JS_FILES_MAX_AGE = 10;
+
+	private static final String _CONTENT_HASH = RandomTestUtil.randomString();
 
 	private static final String _THEME_ID = "classic_WAR_classictheme";
 

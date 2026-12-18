@@ -17,6 +17,7 @@ import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Time;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.ServletContext;
@@ -24,6 +25,12 @@ import jakarta.servlet.ServletContext;
 import java.io.File;
 
 import java.net.URI;
+import java.net.URL;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+import java.security.MessageDigest;
 
 import org.junit.Assert;
 import org.junit.Before;
@@ -47,6 +54,63 @@ public class ClientExtensionFilesRegistryTest {
 	@Before
 	public void setUp() {
 		FrontendJSWebUtil.clearCache();
+	}
+
+	@Test
+	public void testGetETag() throws Exception {
+		String clientExtensionServletContextPath =
+			"/o/" + RandomTestUtil.randomString();
+		File file = File.createTempFile("main", ".js");
+
+		try {
+			String content = RandomTestUtil.randomString();
+
+			Files.writeString(file.toPath(), content);
+
+			URI uri = file.toURI();
+
+			URL url = uri.toURL();
+
+			ClientExtensionFilesRegistry clientExtensionFilesRegistry =
+				_newClientExtensionFilesRegistry(
+					null, Mockito.mock(ServletContext.class),
+					clientExtensionServletContextPath,
+					_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN);
+
+			String fileURI = clientExtensionServletContextPath + "/main.js";
+
+			String eTag = clientExtensionFilesRegistry.getETag(fileURI, url);
+
+			Assert.assertEquals("W/\"" + _sha256(content) + "\"", eTag);
+
+			// Same content with another last modified time, as on another node
+
+			Assert.assertTrue(
+				file.setLastModified(file.lastModified() - Time.HOUR));
+			Assert.assertEquals(
+				eTag, clientExtensionFilesRegistry.getETag(fileURI, url));
+
+			// Changed content
+
+			content = RandomTestUtil.randomString();
+
+			Files.writeString(file.toPath(), content);
+
+			Assert.assertTrue(
+				file.setLastModified(file.lastModified() + Time.HOUR));
+			Assert.assertEquals(
+				"W/\"" + _sha256(content) + "\"",
+				clientExtensionFilesRegistry.getETag(fileURI, url));
+
+			// Not a client extension
+
+			Assert.assertNull(
+				clientExtensionFilesRegistry.getETag(
+					"/o/" + RandomTestUtil.randomString() + "/main.js", url));
+		}
+		finally {
+			file.delete();
+		}
 	}
 
 	@Test
@@ -133,6 +197,10 @@ public class ClientExtensionFilesRegistryTest {
 		File file = File.createTempFile("main", ".js");
 
 		try {
+			String content = RandomTestUtil.randomString();
+
+			Files.writeString(file.toPath(), content);
+
 			String fileName = RandomTestUtil.randomString() + ".js";
 			ServletContext servletContext = Mockito.mock(ServletContext.class);
 			URI uri = file.toURI();
@@ -148,7 +216,7 @@ public class ClientExtensionFilesRegistryTest {
 				_DEFAULT_CLIENT_EXTENSION_IMMUTABLE_FILE_PATTERN);
 
 			Assert.assertEquals(
-				Long.toHexString(file.lastModified()),
+				_sha256(content),
 				clientExtensionFilesRegistry.getHash(
 					new MockHttpServletRequest(),
 					StringBundler.concat(
@@ -336,6 +404,13 @@ public class ClientExtensionFilesRegistryTest {
 			serviceTrackerMap);
 
 		return clientExtensionFilesRegistry;
+	}
+
+	private String _sha256(String content) throws Exception {
+		MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+
+		return StringUtil.bytesToHexString(
+			messageDigest.digest(content.getBytes(StandardCharsets.UTF_8)));
 	}
 
 	private static final String

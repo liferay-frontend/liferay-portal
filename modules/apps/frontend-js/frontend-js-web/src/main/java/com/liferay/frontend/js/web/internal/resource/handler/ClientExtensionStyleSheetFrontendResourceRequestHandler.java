@@ -7,7 +7,6 @@ package com.liferay.frontend.js.web.internal.resource.handler;
 
 import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfiguration;
 import com.liferay.frontend.js.web.internal.hashed.files.ClientExtensionFilesRegistry;
-import com.liferay.frontend.js.web.internal.util.FrontendResourceUtil;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.frontend.hashed.files.HashedFilesRegistry;
 import com.liferay.portal.kernel.service.ThemeLocalService;
@@ -60,7 +59,7 @@ public class ClientExtensionStyleSheetFrontendResourceRequestHandler
 		}
 
 		if (eTag == null) {
-			eTag = FrontendResourceUtil.getLastModifiedETag(url);
+			eTag = _clientExtensionFilesRegistry.getETag(requestURI, url);
 		}
 
 		return eTag;
