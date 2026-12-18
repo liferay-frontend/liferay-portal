@@ -32,6 +32,7 @@ import org.junit.Test;
 import org.mockito.Mockito;
 
 import org.osgi.framework.BundleContext;
+import org.osgi.framework.Filter;
 
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -306,9 +307,17 @@ public class ClientExtensionFilesRegistryTest {
 			frontendCachingConfiguration
 		);
 
+		BundleContext bundleContext = Mockito.mock(BundleContext.class);
+
+		Mockito.when(
+			bundleContext.createFilter(Mockito.anyString())
+		).thenReturn(
+			Mockito.mock(Filter.class)
+		);
+
 		ClientExtensionFilesRegistry clientExtensionFilesRegistry =
 			new ClientExtensionFilesRegistry(
-				Mockito.mock(BundleContext.class), configurationProvider,
+				bundleContext, configurationProvider,
 				_mockPortal(StringPool.BLANK, StringPool.BLANK));
 
 		ServiceTrackerMap<String, ClientExtensionFilesRegistry.DataBag>

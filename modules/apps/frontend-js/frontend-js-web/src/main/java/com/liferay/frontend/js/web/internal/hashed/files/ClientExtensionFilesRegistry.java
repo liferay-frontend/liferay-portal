@@ -7,7 +7,6 @@ package com.liferay.frontend.js.web.internal.hashed.files;
 
 import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfiguration;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
-import com.liferay.osgi.service.tracker.collections.map.ServiceReferenceMapperFactory;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
 import com.liferay.petra.string.StringPool;
@@ -51,9 +50,7 @@ public class ClientExtensionFilesRegistry {
 		_portal = portal;
 
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
-			bundleContext, ServletContext.class, null,
-			ServiceReferenceMapperFactory.createFromFunction(
-				bundleContext, ServletContext::getContextPath),
+			bundleContext, ServletContext.class, "osgi.web.contextpath",
 			new ServiceTrackerCustomizer<ServletContext, DataBag>() {
 
 				@Override
