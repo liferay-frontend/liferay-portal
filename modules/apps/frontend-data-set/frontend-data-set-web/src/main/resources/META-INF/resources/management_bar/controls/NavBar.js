@@ -19,7 +19,7 @@ import SortDropdown from './SortDropdown';
 import FiltersDropdown from './filters/FiltersDropdown';
 import SnapshotsControls from './snapshots/SnapshotsControls';
 
-function NavBar({creationMenu, showFilters, showSearch}) {
+function NavBar({creationMenu, managementBarItems, showFilters, showSearch}) {
 	const {globalFDSState, showInfoPanel} = useContext(FrontendDataSetContext);
 
 	const [{snapshotsEnabled, sorts, views}] = useContext(ViewsContext);
@@ -84,6 +84,12 @@ function NavBar({creationMenu, showFilters, showSearch}) {
 					</ManagementToolbar.Item>
 				)}
 
+				{!!managementBarItems && (
+					<ManagementToolbar.Item>
+						{managementBarItems}
+					</ManagementToolbar.Item>
+				)}
+
 				{creationMenu && (
 					<ManagementToolbar.Item>
 						<CreationMenu {...creationMenu} />
@@ -104,6 +110,7 @@ NavBar.propTypes = {
 	creationMenu: PropTypes.shape({
 		primaryItems: PropTypes.array,
 	}),
+	managementBarItems: PropTypes.node,
 	showFilters: PropTypes.bool,
 	showSearch: PropTypes.bool,
 };

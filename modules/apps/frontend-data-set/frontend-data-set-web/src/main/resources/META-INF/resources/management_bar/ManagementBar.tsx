@@ -27,6 +27,7 @@ function ManagementBar({
 	deselectItems,
 	fluid = false,
 	items,
+	managementBarItems,
 	onBulkActionsClear,
 	onSelectAll,
 	selectItems,
@@ -107,6 +108,7 @@ function ManagementBar({
 				) : (
 					<NavBar
 						creationMenu={creationMenu}
+						managementBarItems={managementBarItems}
 						showFilters={showFilters}
 						showSearch={showSearch}
 					/>
