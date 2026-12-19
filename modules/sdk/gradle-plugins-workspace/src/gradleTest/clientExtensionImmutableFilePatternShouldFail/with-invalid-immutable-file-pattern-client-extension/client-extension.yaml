@@ -1,0 +1,3 @@
+immutableFilePattern: "["
+with-invalid-immutable-file-pattern-client-extension:
+    type: customElement

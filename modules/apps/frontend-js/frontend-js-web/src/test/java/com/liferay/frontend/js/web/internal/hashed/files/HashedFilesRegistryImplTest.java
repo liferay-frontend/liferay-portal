@@ -19,6 +19,7 @@ import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import jakarta.servlet.ServletContext;
@@ -27,6 +28,7 @@ import java.net.URL;
 
 import java.security.MessageDigest;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.Assert;
@@ -48,6 +50,66 @@ public class HashedFilesRegistryImplTest {
 	@Before
 	public void setUp() {
 		FrontendJSWebUtil.clearCache();
+	}
+
+	@Test
+	public void testForEachServletContextHash() throws Exception {
+		ServiceTrackerMap<String, HashedFilesRegistryImpl.DataBag>
+			serviceTrackerMap = Mockito.mock(ServiceTrackerMap.class);
+
+		String clientExtensionServletContextPath =
+			"/o/" + RandomTestUtil.randomString();
+
+		Mockito.when(
+			serviceTrackerMap.getService(clientExtensionServletContextPath)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				new HashMap<>(), Mockito.mock(ServletContext.class),
+				RandomTestUtil.randomString())
+		);
+
+		String servletContextHash = RandomTestUtil.randomString();
+		String servletContextName = RandomTestUtil.randomString();
+
+		Mockito.when(
+			serviceTrackerMap.getService("/o/" + servletContextName)
+		).thenReturn(
+			new HashedFilesRegistryImpl.DataBag(
+				HashMapBuilder.put(
+					"/o/" + servletContextName + "/main.css",
+					HashedFilesUtil.addHash(
+						"/o/" + servletContextName + "/main.css",
+						FrontendJSWebTestUtil.randomHashedFileHash())
+				).build(),
+				Mockito.mock(ServletContext.class), servletContextHash)
+		);
+
+		Mockito.when(
+			serviceTrackerMap.keySet()
+		).thenReturn(
+			SetUtil.fromArray(
+				clientExtensionServletContextPath, "/o/" + servletContextName)
+		);
+
+		HashedFilesRegistryImpl hashedFilesRegistryImpl =
+			new HashedFilesRegistryImpl();
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_portal",
+			_mockPortal(StringPool.BLANK, StringPool.BLANK));
+
+		ReflectionTestUtil.setFieldValue(
+			hashedFilesRegistryImpl, "_serviceTrackerMap", serviceTrackerMap);
+
+		Map<String, String> servletContextHashes = new HashMap<>();
+
+		hashedFilesRegistryImpl.forEachServletContextHash(
+			servletContextHashes::put);
+
+		Assert.assertEquals(
+			servletContextHash, servletContextHashes.get(servletContextName));
+		Assert.assertEquals(
+			servletContextHashes.toString(), 1, servletContextHashes.size());
 	}
 
 	@Test

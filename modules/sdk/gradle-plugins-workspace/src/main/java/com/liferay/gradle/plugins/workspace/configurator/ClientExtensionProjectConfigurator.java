@@ -242,6 +242,21 @@ public class ClientExtensionProjectConfigurator
 						return;
 					}
 
+					if (Objects.equals(fieldName, "immutableFilePattern")) {
+						createClientExtensionConfigTaskProvider.configure(
+							createClientExtensionConfigTask -> {
+								if (!_isActiveProfile(project, profileName)) {
+									return;
+								}
+
+								createClientExtensionConfigTask.
+									setImmutableFilePattern(
+										fieldJsonNode.asText());
+							});
+
+						return;
+					}
+
 					try {
 						ClientExtension clientExtension =
 							_yamlObjectMapper.treeToValue(

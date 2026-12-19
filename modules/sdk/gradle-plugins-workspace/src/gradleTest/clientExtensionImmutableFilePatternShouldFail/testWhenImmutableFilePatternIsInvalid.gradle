@@ -1,0 +1,4 @@
+ext.expectedErrorMessage = "The property \"immutableFilePattern\" must be a valid regular expression: \"[\""
+ext.taskPath = ":with-invalid-immutable-file-pattern-client-extension:createClientExtensionConfig"
+
+apply from: project.property("commonScript.shouldFailTestCase.gradle")

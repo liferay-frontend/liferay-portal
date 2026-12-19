@@ -10,6 +10,7 @@ import com.liferay.frontend.js.web.internal.resource.FrontendResource;
 import com.liferay.frontend.js.web.internal.resource.StyleSheetFrontendResource;
 import com.liferay.frontend.js.web.internal.util.FrontendJSWebUtil;
 import com.liferay.petra.io.StreamUtil;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -84,7 +85,7 @@ public class StyleSheetFrontendResourceRequestHandler
 		SortedMap<String, String> tokensSortedMap = _getTokensSortedMap(
 			httpServletRequest, url);
 
-		if ((HashedFilesUtil.getHash(requestURI) != null) &&
+		if ((getHash(httpServletRequest, requestURI) != null) &&
 			(tokensSortedMap == null)) {
 
 			immutable = true;
@@ -95,31 +96,64 @@ public class StyleSheetFrontendResourceRequestHandler
 				_portal.getCompanyId(httpServletRequest),
 				_configurationProvider);
 
-		long maxAge = frontendCachingConfiguration.cssStyleSheetsMaxAge();
-		boolean sendNoCache =
-			frontendCachingConfiguration.sendNoCacheForCSSStyleSheets();
+		long maxAge = getMaxAge(frontendCachingConfiguration, false);
+		boolean sendNoCache = isSendNoCache(
+			frontendCachingConfiguration, false);
 
 		if (immutable) {
 			maxAge = 31536000;
 			sendNoCache = false;
 		}
 		else if (tokensSortedMap != null) {
-			maxAge =
-				frontendCachingConfiguration.tokenizedCSSStyleSheetsMaxAge();
-			sendNoCache =
-				frontendCachingConfiguration.
-					sendNoCacheForTokenizedCSSStyleSheets();
+			maxAge = getMaxAge(frontendCachingConfiguration, true);
+			sendNoCache = isSendNoCache(frontendCachingConfiguration, true);
 		}
 
 		return new StyleSheetFrontendResource(
-			_getETag(url, tokensSortedMap), immutable, maxAge, sendNoCache,
-			tokensSortedMap, url);
+			_getETag(httpServletRequest, requestURI, tokensSortedMap, url),
+			immutable, maxAge, sendNoCache, tokensSortedMap, url);
+	}
+
+	protected String getETag(
+		HttpServletRequest httpServletRequest, String requestURI, URL url) {
+
+		return HashedFilesUtil.getHash(url.getFile());
+	}
+
+	protected String getHash(
+		HttpServletRequest httpServletRequest, String requestURI) {
+
+		return HashedFilesUtil.getHash(requestURI);
+	}
+
+	protected long getMaxAge(
+		FrontendCachingConfiguration frontendCachingConfiguration,
+		boolean tokenized) {
+
+		if (tokenized) {
+			return frontendCachingConfiguration.tokenizedCSSStyleSheetsMaxAge();
+		}
+
+		return frontendCachingConfiguration.cssStyleSheetsMaxAge();
+	}
+
+	protected boolean isSendNoCache(
+		FrontendCachingConfiguration frontendCachingConfiguration,
+		boolean tokenized) {
+
+		if (tokenized) {
+			return frontendCachingConfiguration.
+				sendNoCacheForTokenizedCSSStyleSheets();
+		}
+
+		return frontendCachingConfiguration.sendNoCacheForCSSStyleSheets();
 	}
 
 	private String _getETag(
-		URL url, SortedMap<String, String> tokensSortedMap) {
+		HttpServletRequest httpServletRequest, String requestURI,
+		SortedMap<String, String> tokensSortedMap, URL url) {
 
-		String eTag = HashedFilesUtil.getHash(url.getFile());
+		String eTag = getETag(httpServletRequest, requestURI, url);
 
 		if (eTag == null) {
 			return null;
@@ -148,7 +182,15 @@ public class StyleSheetFrontendResourceRequestHandler
 			hash = (31 * hash) + b;
 		}
 
-		return eTag + StringPool.DASH + StringUtil.toHexString(hash);
+		String tokensHash = StringUtil.toHexString(hash);
+
+		if (eTag.endsWith(StringPool.QUOTE)) {
+			return StringBundler.concat(
+				eTag.substring(0, eTag.length() - 1), StringPool.DASH,
+				tokensHash, StringPool.QUOTE);
+		}
+
+		return eTag + StringPool.DASH + tokensHash;
 	}
 
 	private SortedMap<String, String> _getTokensSortedMap(

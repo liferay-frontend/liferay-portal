@@ -65,6 +65,12 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 		for (String key : _serviceTrackerMap.keySet()) {
 			DataBag dataBag = _serviceTrackerMap.getService(key);
 
+			Map<String, String> hashedFileURIs = dataBag._hashedFileURIs;
+
+			if (hashedFileURIs.isEmpty()) {
+				continue;
+			}
+
 			biConsumer.accept(
 				FrontendJSWebUtil.getServletContextNameFromServletContextPath(
 					_portal, key),
@@ -163,7 +169,10 @@ public class HashedFilesRegistryImpl implements HashedFilesRegistry {
 					Map<String, String> hashedFileURIs = _getHashedFileURIs(
 						servletContext);
 
-					if (hashedFileURIs.isEmpty()) {
+					if (hashedFileURIs.isEmpty() &&
+						!FrontendJSWebUtil.isClientExtension(
+							serviceReference.getBundle())) {
+
 						_bundleContext.ungetService(serviceReference);
 
 						return null;

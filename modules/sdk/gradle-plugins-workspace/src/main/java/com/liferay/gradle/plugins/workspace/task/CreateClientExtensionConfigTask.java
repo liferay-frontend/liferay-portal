@@ -23,6 +23,8 @@ import com.liferay.gradle.plugins.workspace.internal.client.extension.ClientExte
 import com.liferay.gradle.plugins.workspace.internal.util.GradleUtil;
 import com.liferay.gradle.plugins.workspace.internal.util.JsonNodeUtil;
 import com.liferay.gradle.plugins.workspace.internal.util.StringUtil;
+import com.liferay.gradle.util.Validator;
+import com.liferay.petra.string.StringBundler;
 import com.liferay.release.util.ResourceUtil;
 
 import java.io.BufferedWriter;
@@ -48,6 +50,8 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -166,6 +170,14 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 				pluginPackageProperties.put(
 					"Liferay-Client-Extension-Frontend", "static/");
+
+				if (_immutableFilePattern != null) {
+					_validateImmutableFilePattern();
+
+					pluginPackageProperties.put(
+						"Liferay-Client-Extension-Immutable-File-Pattern",
+						_immutableFilePattern);
+				}
 			}
 
 			jsonMap.putAll(clientExtension.toJSONMap(_virtualInstanceId));
@@ -266,6 +278,12 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		return GradleUtil.toFile(_project, _dockerFile);
 	}
 
+	@Input
+	@Optional
+	public String getImmutableFilePattern() {
+		return _immutableFilePattern;
+	}
+
 	@InputFiles
 	public File getInputDockerfileFile() {
 		return GradleUtil.toFile(_project, "Dockerfile");
@@ -304,6 +322,10 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 
 	public void setDockerFile(Object dockerFile) {
 		_dockerFile = dockerFile;
+	}
+
+	public void setImmutableFilePattern(String immutableFilePattern) {
+		_immutableFilePattern = immutableFilePattern;
 	}
 
 	public void setLcpJsonFile(Object lcpJsonFile) {
@@ -934,6 +956,26 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 		return "frontend";
 	}
 
+	private void _validateImmutableFilePattern() {
+		boolean valid = Validator.isNotNull(_immutableFilePattern);
+
+		if (valid) {
+			try {
+				Pattern.compile(_immutableFilePattern);
+			}
+			catch (PatternSyntaxException patternSyntaxException) {
+				valid = false;
+			}
+		}
+
+		if (!valid) {
+			throw new GradleException(
+				StringBundler.concat(
+					"The property \"immutableFilePattern\" must be a valid ",
+					"regular expression: \"", _immutableFilePattern, "\""));
+		}
+	}
+
 	private void _writeToOutputFile(
 		String content, File outputFile, Map<String, String> substitutionMap) {
 
@@ -988,6 +1030,7 @@ public class CreateClientExtensionConfigTask extends DefaultTask {
 	private final Object _clientExtensionConfigFile;
 	private final Set<ClientExtension> _clientExtensions = new HashSet<>();
 	private Object _dockerFile;
+	private String _immutableFilePattern;
 	private Object _lcpJsonFile;
 	private final ObjectMapper _objectMapper = new ObjectMapper();
 	private final Object _pluginPackagePropertiesFile;
