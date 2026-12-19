@@ -1,6 +1,6 @@
 {
 	"dependencies": {
-		"@liferay/js-api": "0.10.0"
+		"@liferay/js-api": "1.1.0"
 	},
 	"description": "Liferay Sample Frontend Data Set Visualization Mode",
 	"devDependencies": {
@@ -10,7 +10,7 @@
 		"webpack-cli": "5.1.4",
 		"webpack-dev-server": "4.15.1"
 	},
-	"name": "@liferay/liferay-sample-fds-visualization-mode",
+	"name": "@liferay/liferay-sample-fds-visualization-mode-1",
 	"scripts": {
 		"build": "webpack",
 		"start": "webpack serve",

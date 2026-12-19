@@ -25,7 +25,12 @@ public class FDSVisualizationModeCETSystemFDSEntry implements SystemFDSEntry {
 	public String getAdditionalAPIURLParameters(
 		HttpServletRequest httpServletRequest) {
 
-		return "sort=date:asc";
+		return "sort=dateCreated:asc";
+	}
+
+	@Override
+	public int getDefaultItemsPerPage() {
+		return 10;
 	}
 
 	@Override
