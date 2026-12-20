@@ -5,12 +5,30 @@
 
 package com.liferay.frontend.js.web.test.util;
 
+import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 
 /**
  * @author Iván Zaera Avellón
  */
 public class FrontendJSWebTestUtil {
+
+	public static String randomClientExtensionHash() {
+		int length = RandomTestUtil.randomInt(16, 64);
+
+		StringBundler sb = new StringBundler(length);
+
+		for (int i = 0; i < length; i++) {
+			sb.append(
+				_RANDOM_CLIENT_EXTENSION_HASH_DICTIONARY.charAt(
+					RandomTestUtil.randomInt(
+						0,
+						_RANDOM_CLIENT_EXTENSION_HASH_DICTIONARY.length() -
+							1)));
+		}
+
+		return sb.toString();
+	}
 
 	public static String randomHashedFileHash() {
 		StringBuilder sb = new StringBuilder();
@@ -24,6 +42,9 @@ public class FrontendJSWebTestUtil {
 
 		return sb.toString();
 	}
+
+	private static final String _RANDOM_CLIENT_EXTENSION_HASH_DICTIONARY =
+		"0123456789abcdef";
 
 	private static final String _RANDOM_HASHED_FILE_HASH_DICTIONARY =
 		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789$@";

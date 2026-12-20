@@ -6,7 +6,11 @@
 package com.liferay.frontend.js.web.internal.servlet.filter;
 
 import com.liferay.frontend.js.web.internal.configuration.FrontendCachingConfiguration;
+import com.liferay.frontend.js.web.internal.hashed.files.ClientExtensionFilesRegistry;
 import com.liferay.frontend.js.web.internal.resource.FrontendResource;
+import com.liferay.frontend.js.web.internal.resource.handler.ClientExtensionHashedFileFrontendResourceRequestHandler;
+import com.liferay.frontend.js.web.internal.resource.handler.ClientExtensionJavaScriptFrontendResourceRequestHandler;
+import com.liferay.frontend.js.web.internal.resource.handler.ClientExtensionStyleSheetFrontendResourceRequestHandler;
 import com.liferay.frontend.js.web.internal.resource.handler.FrontendResourceRequestHandler;
 import com.liferay.frontend.js.web.internal.resource.handler.HashedFileFrontendResourceRequestHandler;
 import com.liferay.frontend.js.web.internal.resource.handler.JavaScriptFrontendResourceRequestHandler;
@@ -53,6 +57,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.Deflater;
 import java.util.zip.GZIPOutputStream;
 
+import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -93,7 +98,10 @@ public class FrontendResourceFilter extends BasePortalFilter {
 	}
 
 	@Activate
-	protected void activate() {
+	protected void activate(BundleContext bundleContext) {
+		_clientExtensionFilesRegistry = new ClientExtensionFilesRegistry(
+			bundleContext, _configurationProvider, _portal);
+
 		_gZipBytesPortalCache = PortalCacheHelperUtil.getPortalCache(
 			PortalCacheManagerNames.SINGLE_VM, _GZIP_BYTES_PORTAL_CACHE_NAME);
 
@@ -110,6 +118,20 @@ public class FrontendResourceFilter extends BasePortalFilter {
 		List<FrontendResourceRequestHandler> frontendResourceRequestHandlers =
 			new ArrayList<>();
 
+		frontendResourceRequestHandlers.add(
+			new ClientExtensionHashedFileFrontendResourceRequestHandler(
+				_clientExtensionFilesRegistry, _configurationProvider,
+				ContentTypes.APPLICATION_JSON, ".map", _hashedFilesRegistry,
+				_portal));
+		frontendResourceRequestHandlers.add(
+			new ClientExtensionJavaScriptFrontendResourceRequestHandler(
+				_clientExtensionFilesRegistry, _configurationProvider,
+				_hashedFilesRegistry, _language, _portal,
+				PortletConfigFactoryUtil.getPortletConfigFactory()));
+		frontendResourceRequestHandlers.add(
+			new ClientExtensionStyleSheetFrontendResourceRequestHandler(
+				_clientExtensionFilesRegistry, _configurationProvider,
+				_hashedFilesRegistry, _portal, _themeLocalService));
 		frontendResourceRequestHandlers.add(
 			new HashedFileFrontendResourceRequestHandler(
 				_configurationProvider, ContentTypes.APPLICATION_JSON, ".map",
@@ -132,6 +154,8 @@ public class FrontendResourceFilter extends BasePortalFilter {
 
 	@Deactivate
 	protected void deactivate() {
+		_clientExtensionFilesRegistry.close();
+
 		_frontendResourceRequestHandlers.set(Collections.emptyList());
 
 		if (_gZipBytesPortalCache != null) {
@@ -338,6 +362,8 @@ public class FrontendResourceFilter extends BasePortalFilter {
 
 	private static final String _GZIP_BYTES_PORTAL_CACHE_NAME =
 		FrontendResourceFilter.class.getName() + "._gZipBytesPortalCache";
+
+	private ClientExtensionFilesRegistry _clientExtensionFilesRegistry;
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;

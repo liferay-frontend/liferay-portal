@@ -17,7 +17,10 @@ import com.liferay.portal.kernel.util.Portal;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.Dictionary;
 import java.util.HashMap;
+
+import org.osgi.framework.Bundle;
 
 /**
  * This is a general utility class for the module.
@@ -245,6 +248,21 @@ public class FrontendJSWebUtil {
 
 		return fileURI.substring(
 			webContextPathStartIndex, webContextPathEndIndex);
+	}
+
+	public static boolean isClientExtension(Bundle bundle) {
+		if (bundle == null) {
+			return false;
+		}
+
+		Dictionary<String, String> headers = bundle.getHeaders(
+			StringPool.BLANK);
+
+		if (headers.get("Liferay-Client-Extension-Frontend") != null) {
+			return true;
+		}
+
+		return false;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

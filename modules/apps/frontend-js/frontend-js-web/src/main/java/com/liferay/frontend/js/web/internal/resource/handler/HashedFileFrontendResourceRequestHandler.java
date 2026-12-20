@@ -66,7 +66,7 @@ public class HashedFileFrontendResourceRequestHandler
 
 		boolean immutable = false;
 
-		if (HashedFilesUtil.getHash(requestURI) != null) {
+		if (getHash(httpServletRequest, requestURI) != null) {
 			immutable = true;
 		}
 
@@ -79,13 +79,37 @@ public class HashedFileFrontendResourceRequestHandler
 					_portal.getCompanyId(httpServletRequest),
 					_configurationProvider);
 
-			maxAge = frontendCachingConfiguration.jsFilesMaxAge();
-			sendNoCache = frontendCachingConfiguration.sendNoCacheForJSFiles();
+			maxAge = getMaxAge(frontendCachingConfiguration);
+			sendNoCache = isSendNoCache(frontendCachingConfiguration);
 		}
 
 		return new HashedFileFrontendResource(
-			_contentType, HashedFilesUtil.getHash(url.getFile()), immutable,
-			maxAge, sendNoCache, url);
+			_contentType, getETag(httpServletRequest, requestURI, url),
+			immutable, maxAge, sendNoCache, url);
+	}
+
+	protected String getETag(
+		HttpServletRequest httpServletRequest, String requestURI, URL url) {
+
+		return HashedFilesUtil.getHash(url.getFile());
+	}
+
+	protected String getHash(
+		HttpServletRequest httpServletRequest, String requestURI) {
+
+		return HashedFilesUtil.getHash(requestURI);
+	}
+
+	protected long getMaxAge(
+		FrontendCachingConfiguration frontendCachingConfiguration) {
+
+		return frontendCachingConfiguration.jsFilesMaxAge();
+	}
+
+	protected boolean isSendNoCache(
+		FrontendCachingConfiguration frontendCachingConfiguration) {
+
+		return frontendCachingConfiguration.sendNoCacheForJSFiles();
 	}
 
 	private final ConfigurationProvider _configurationProvider;
