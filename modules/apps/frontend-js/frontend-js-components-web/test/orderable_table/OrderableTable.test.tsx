@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
@@ -47,6 +47,15 @@ const getRowNames = () =>
 	screen
 		.getAllByRole('button', {name: /^drag-/})
 		.map((button) => button.getAttribute('aria-label')!.slice(5));
+
+const getMenuItems = () =>
+	screen
+		.getAllByRole('menuitem')
+		.map((item) =>
+			item.hasAttribute('disabled')
+				? `${item.textContent} (disabled)`
+				: item.textContent
+		);
 
 const getRow = (name: string) =>
 	screen.getAllByRole('row').find((row) => row.textContent?.includes(name))!;
@@ -348,6 +357,137 @@ describe('OrderableTable', () => {
 		await userEvent.click(screen.getByRole('menuitem', {name: 'Remove'}));
 
 		expect(onClick).toHaveBeenCalledWith({item: TWO_ITEMS[0]});
+		expect(
+			screen.getAllByRole('button', {name: 'actions'})[0]
+		).toHaveFocus();
+	});
+
+	it('moves a row from its menu', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				items={THREE_ITEMS}
+				onOrderChange={onOrderChange}
+			/>
+		);
+
+		const getMenuButton = (name: string) =>
+			within(getRow(name)).getByRole('button', {name: 'actions'});
+
+		const openMenu = (name: string) => userEvent.click(getMenuButton(name));
+
+		await openMenu('One');
+
+		expect(getMenuItems()).toEqual([
+			'move-to-top (disabled)',
+			'move-up (disabled)',
+			'move-down',
+			'move-to-bottom',
+		]);
+
+		await userEvent.click(
+			screen.getByRole('menuitem', {name: 'move-to-bottom'})
+		);
+
+		expect(getRowNames()).toEqual(['Two', 'Three', 'One']);
+		expect(getMenuButton('One')).toHaveFocus();
+		expect(onOrderChange).toHaveBeenLastCalledWith({
+			items: [THREE_ITEMS[1], THREE_ITEMS[2], THREE_ITEMS[0]],
+			order: ['two', 'three', 'one'],
+		});
+
+		await openMenu('Three');
+
+		expect(getMenuItems()).toEqual([
+			'move-to-top',
+			'move-up',
+			'move-down',
+			'move-to-bottom',
+		]);
+
+		await userEvent.keyboard('{Escape}');
+		await openMenu('One');
+
+		expect(getMenuItems()).toEqual([
+			'move-to-top',
+			'move-up',
+			'move-down (disabled)',
+			'move-to-bottom (disabled)',
+		]);
+
+		await userEvent.click(
+			screen.getByRole('menuitem', {name: 'move-to-top'})
+		);
+
+		expect(getRowNames()).toEqual(['One', 'Two', 'Three']);
+		expect(getMenuButton('One')).toHaveFocus();
+		expect(onOrderChange).toHaveBeenCalledTimes(2);
+	});
+
+	it('does nothing when a disabled move is clicked', async () => {
+		const onOrderChange = jest.fn();
+
+		render(
+			<OrderableTable {...DEFAULT_PROPS} onOrderChange={onOrderChange} />
+		);
+
+		await userEvent.click(
+			within(getRow('One')).getByRole('button', {name: 'actions'})
+		);
+		await userEvent.click(screen.getByRole('menuitem', {name: 'move-up'}));
+		await userEvent.keyboard('{Escape}');
+
+		expect(getRowNames()).toEqual(['One', 'Two']);
+		expect(onOrderChange).not.toHaveBeenCalled();
+	});
+
+	it('shows the row actions before the moves', async () => {
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				actions={[{label: 'Remove', onClick: jest.fn()}]}
+			/>
+		);
+
+		await userEvent.click(
+			within(getRow('Two')).getByRole('button', {name: 'actions'})
+		);
+
+		expect(getMenuItems()).toEqual([
+			'Remove',
+			'move-to-top',
+			'move-up',
+			'move-down (disabled)',
+			'move-to-bottom (disabled)',
+		]);
+	});
+
+	it('shows no moves for items that cannot move', async () => {
+		render(
+			<OrderableTable
+				{...DEFAULT_PROPS}
+				actions={[{label: 'Remove', onClick: jest.fn()}]}
+				isItemMovable={(item: IItem) => item.id === 'two'}
+			/>
+		);
+
+		await userEvent.click(
+			within(getRow('One')).getByRole('button', {name: 'actions'})
+		);
+
+		expect(
+			screen.getAllByRole('menuitem').map((item) => item.textContent)
+		).toEqual(['Remove']);
+	});
+
+	it('shows no menu when nothing can move and there are no actions', () => {
+		render(<OrderableTable {...DEFAULT_PROPS} items={[TWO_ITEMS[0]]} />);
+
+		expect(
+			screen.queryByRole('button', {name: 'actions'})
+		).not.toBeInTheDocument();
 	});
 
 	it('has no accessibility violations without search and header', async () => {

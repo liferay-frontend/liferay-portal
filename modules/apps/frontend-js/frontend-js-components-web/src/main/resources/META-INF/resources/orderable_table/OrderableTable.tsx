@@ -100,14 +100,17 @@ function Row<T extends object>({
 	index,
 	isMoving,
 	item,
+	itemsCount,
 	label,
 	movable,
 	onDragEnd,
 	onDragHover,
 	onHandleBlur,
 	onHandleKeyDown,
+	onMoveTo,
 	onRowClick,
 	query,
+	showActionsCell,
 }: {
 	actions?: Array<IOrderableTableAction<T>>;
 	dragType: string;
@@ -116,14 +119,17 @@ function Row<T extends object>({
 	index: number;
 	isMoving: boolean;
 	item: T;
+	itemsCount: number;
 	label: string;
 	movable: boolean;
 	onDragEnd: () => void;
 	onDragHover: (position: TDropPosition) => void;
 	onHandleBlur: () => void;
 	onHandleKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+	onMoveTo: (targetIndex: number) => void;
 	onRowClick?: ({item}: {item: T}) => void;
 	query: string;
+	showActionsCell: boolean;
 }) {
 	const tableRowRef = useRef<HTMLTableRowElement>(null);
 
@@ -169,9 +175,44 @@ function Row<T extends object>({
 		onRowClick({item});
 	};
 
-	const visibleActions = actions?.filter(
-		(action) => !action.isVisible || action.isVisible({item})
-	);
+	const visibleActions =
+		actions?.filter(
+			(action) => !action.isVisible || action.isVisible({item})
+		) ?? [];
+
+	const lastIndex = itemsCount - 1;
+
+	const moveActions =
+		movable && itemsCount > 1
+			? [
+					{
+						disabled: index === 0,
+						icon: 'order-arrow-up',
+						label: Liferay.Language.get('move-to-top'),
+						targetIndex: 0,
+					},
+					{
+						disabled: index === 0,
+						icon: 'angle-up',
+						label: Liferay.Language.get('move-up'),
+						targetIndex: index - 1,
+					},
+					{
+						disabled: index === lastIndex,
+						icon: 'angle-down',
+						label: Liferay.Language.get('move-down'),
+						targetIndex: index + 1,
+					},
+					{
+						disabled: index === lastIndex,
+						icon: 'order-arrow-down',
+						label: Liferay.Language.get('move-to-bottom'),
+						targetIndex: lastIndex,
+					},
+				]
+			: [];
+
+	const hasMenuItems = !!moveActions.length || !!visibleActions.length;
 
 	return (
 		<ClayTable.Row
@@ -236,10 +277,11 @@ function Row<T extends object>({
 				);
 			})}
 
-			{actions && (
+			{showActionsCell && (
 				<ClayTable.Cell className="actions-cell">
-					{!!visibleActions?.length && (
+					{hasMenuItems && (
 						<ClayDropDown
+							closeOnClick
 							trigger={
 								<ClayButton
 									className="component-action"
@@ -265,6 +307,34 @@ function Row<T extends object>({
 													<ClayIcon symbol={icon} />
 												</span>
 											)}
+
+											{actionLabel}
+										</ClayDropDown.Item>
+									)
+								)}
+
+								{!!visibleActions.length &&
+									!!moveActions.length && (
+										<ClayDropDown.Divider />
+									)}
+
+								{moveActions.map(
+									({
+										disabled,
+										icon,
+										label: actionLabel,
+										targetIndex,
+									}) => (
+										<ClayDropDown.Item
+											disabled={disabled}
+											key={actionLabel}
+											onClick={() =>
+												onMoveTo(targetIndex)
+											}
+										>
+											<span className="pr-2">
+												<ClayIcon symbol={icon} />
+											</span>
 
 											{actionLabel}
 										</ClayDropDown.Item>
@@ -388,6 +458,11 @@ function Table<T extends object>({
 
 	const sourceIndex = movingIndex ?? draggedIndex;
 
+	const isMovable = (item: T) => !isItemMovable || isItemMovable(item);
+
+	const showActionsCell =
+		!!actions || (items.length > 1 && items.some(isMovable));
+
 	const getDropPosition = (index: number): TDropPosition | null => {
 		if (
 			insertionIndex === null ||
@@ -432,7 +507,7 @@ function Table<T extends object>({
 							</ClayTable.Cell>
 						))}
 
-						{actions && (
+						{showActionsCell && (
 							<ClayTable.Cell
 								className="actions-cell"
 								headingCell
@@ -452,9 +527,10 @@ function Table<T extends object>({
 						index={index}
 						isMoving={movingIndex === index}
 						item={item}
+						itemsCount={items.length}
 						key={getItemId(item)}
 						label={getItemLabel(item)}
-						movable={!isItemMovable || isItemMovable(item)}
+						movable={isMovable(item)}
 						onDragEnd={() => setInsertionIndex(null)}
 						onDragHover={(position) => {
 							const nextIndex =
@@ -472,8 +548,10 @@ function Table<T extends object>({
 						onHandleKeyDown={(event) =>
 							onHandleKeyDown(event, index)
 						}
+						onMoveTo={(targetIndex) => onMove(index, targetIndex)}
 						onRowClick={onRowClick}
 						query={query}
+						showActionsCell={showActionsCell}
 					/>
 				))}
 			</ClayTable.Body>
