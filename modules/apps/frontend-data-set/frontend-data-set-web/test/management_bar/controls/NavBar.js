@@ -74,4 +74,19 @@ describe('NavBar', () => {
 
 		expect(screen.queryByText('filter')).not.toBeInTheDocument();
 	});
+
+	it('renders the management bar items before the creation menu', () => {
+		renderNavBar({
+			creationMenu: {primaryItems: [{label: 'Add Field'}]},
+			managementBarItems: <button>Arrange Order</button>,
+		});
+
+		const [managementBarItem, creationButton] = screen.getAllByRole(
+			'button',
+			{name: /Add Field|Arrange Order/}
+		);
+
+		expect(managementBarItem).toHaveTextContent('Arrange Order');
+		expect(creationButton).toHaveTextContent('Add Field');
+	});
 });
