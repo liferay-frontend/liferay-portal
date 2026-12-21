@@ -34,8 +34,8 @@ export class JSONWebServicesLayoutApiHelper {
 	 */
 	async addLayout({
 		externalReferenceCode = '',
-		masterLayoutPageTemplateEntryERC = '',
 		groupId,
+		masterLayoutPageTemplateEntryERC = '',
 		options = {type: 'portlet'},
 		parentLayoutId = '0',
 		privateLayout = 'false',

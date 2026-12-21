@@ -14,9 +14,9 @@ type Props = {
 
 export default function getContainerDefinition({
 	backgroundImage,
+	fragmentStyle,
 	id = getRandomString(),
 	pageElements = [],
-	fragmentStyle,
 }: Props): PageElement {
 	return {
 		definition: {

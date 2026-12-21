@@ -14,15 +14,15 @@
 		"@liferay/frontend-data-set-web": "*",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/frontend-js-state-web": "*",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"commerce-frontend-js": "*",
-		"d3": "5.9.3",
+		"d3": "5.16.0",
 		"fetch-mock": "12.6.0",
 		"frontend-js-components-web": "*",
 		"frontend-js-web": "*",
 		"item-selector-taglib": "*",
 		"prop-types": "15.7.2",
-		"react": "18.2.0"
+		"react": "18.3.1"
 	},
 	"jest": {
 		"testPathIgnorePatterns": [

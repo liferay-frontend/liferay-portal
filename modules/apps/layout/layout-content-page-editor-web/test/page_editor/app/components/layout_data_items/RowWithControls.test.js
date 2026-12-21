@@ -33,7 +33,7 @@ const renderRow = ({
 } = {}) => {
 	const childrenItems = {};
 
-	columnConfiguration.forEach(({size, children = []}, index) => {
+	columnConfiguration.forEach(({children = [], size}, index) => {
 		const itemId = `column${index}`;
 
 		childrenItems[itemId] = {

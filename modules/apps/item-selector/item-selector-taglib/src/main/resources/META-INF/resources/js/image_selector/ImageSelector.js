@@ -38,8 +38,8 @@ const ImageSelector = ({
 	itemSelectorEventName,
 	itemSelectorURL,
 	maxFileSize = Liferay.PropsValues.UPLOAD_SERVLET_REQUEST_IMPL_MAX_SIZE,
-	portletNamespace,
 	paramName,
+	portletNamespace,
 	uploadURL,
 	validExtensions,
 }) => {

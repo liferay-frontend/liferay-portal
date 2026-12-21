@@ -101,8 +101,8 @@ export default withRouter(({history, location, params}) => {
 			);
 
 			const {
-				resultBar = filteredValues?.resultBar,
 				messageBoardSectionId = section?.id,
+				resultBar = filteredValues?.resultBar,
 				search: _search = search,
 			} = params;
 

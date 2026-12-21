@@ -22,8 +22,8 @@ const IconItem = ({icon, onClick}) => {
 };
 
 const QuickActionKebab = ({
-	dropDownItems = [],
 	disabled = false,
+	dropDownItems = [],
 	iconItems = [],
 	items = [],
 }) => {

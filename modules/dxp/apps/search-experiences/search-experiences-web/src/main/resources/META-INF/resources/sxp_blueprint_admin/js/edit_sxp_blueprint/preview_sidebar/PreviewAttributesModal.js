@@ -77,9 +77,9 @@ const KeyValueRow = ({
 
 const PreviewAttributesModal = ({
 	children,
-	title,
 	description,
 	onSubmit = () => {},
+	title,
 }) => {
 	const [attributes, setAttributes] = useState([{key: '', value: ''}]);
 	const [visible, setVisible] = useState(false);

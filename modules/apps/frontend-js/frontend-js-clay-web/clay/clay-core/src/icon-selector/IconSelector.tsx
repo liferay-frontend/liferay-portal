@@ -129,9 +129,9 @@ export function IconSelector({
 	direction = 'bottom',
 	displayKeyboardArrowsIndicator = false,
 	messages = defaultMessages,
-	selectedIcon: externalSelectedIcon,
-	onIconChange,
 	onActiveChange,
+	onIconChange,
+	selectedIcon: externalSelectedIcon,
 	spritemap,
 }: Props) {
 	const [isInputFocused, setIsInputFocused] = useState(false);

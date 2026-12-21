@@ -9,10 +9,10 @@
 		"@clayui/slider": "^3.167.0",
 		"@clayui/tabs": "^3.167.0",
 		"@clayui/tooltip": "^3.167.0",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"frontend-js-web": "*",
-		"react": "18.2.0",
-		"react-dom": "18.2.0"
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
 	},
 	"jest": {
 		"setupFiles": [

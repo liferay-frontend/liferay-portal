@@ -225,6 +225,7 @@ export function LanguagePicker({
 	defaultSelectedLocaleId,
 	hideTriggerText,
 	id,
+	locales,
 	messages = {
 		default: 'Default',
 		option: '{0} language: {1}.',
@@ -233,7 +234,6 @@ export function LanguagePicker({
 		trigger: 'Select a language, current language: {0}.',
 		untranslated: 'Untranslated',
 	},
-	locales,
 	onActiveChange,
 	onSelectedLocaleChange,
 	selectedLocaleId,

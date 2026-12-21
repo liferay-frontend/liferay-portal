@@ -220,22 +220,22 @@ export type IItemSelectorProps<T> = IMultiSelect<T> | IAutocomplete<T>;
 function ItemSelector<T extends Record<string, any>>({
 	apiURL,
 	children,
+	defaultItems,
+	defaultValue,
+	displaySelectedItems = true,
+	itemSelectorModalProps,
+	items: externalItems,
+	itemsFilter,
 	locator = {
 		id: 'id',
 		label: 'title',
 		value: 'id',
 	},
-	value: externalValue,
-	itemSelectorModalProps,
+	multiSelect = false,
 	onChange,
 	onItemsChange,
-	multiSelect = false,
-	items: externalItems,
-	itemsFilter,
-	defaultValue,
-	defaultItems,
-	displaySelectedItems = true,
 	refetchOnActive = false,
+	value: externalValue,
 	...otherProps
 }: IItemSelectorProps<T>) {
 	useEffect(() => {

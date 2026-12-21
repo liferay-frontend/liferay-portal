@@ -62,10 +62,10 @@ jest.mock('../../utils/fieldSettings', () => ({
 const renderComponent = ({
 	disabled = false,
 	hasDepotEntry = true,
-	objectFieldSettings = [],
 	objectDefinitionName = 'MyObject',
-	setValues = jest.fn(),
+	objectFieldSettings = [],
 	onSubmit = jest.fn(),
+	setValues = jest.fn(),
 }: any = {}) => {
 	return render(
 		<AttachmentFormBase
@@ -82,8 +82,8 @@ const renderComponent = ({
 
 const renderComponentWithHook = ({
 	hasDepotEntry = true,
-	objectFieldSettings = [],
 	objectDefinitionName = 'MyObject',
+	objectFieldSettings = [],
 	onSubmit = jest.fn(),
 }: any = {}) => {
 	const {result} = renderHook(useObjectFieldForm, {

@@ -2,7 +2,7 @@
 	"dependencies": {
 		"@clayui/pagination": "^3.167.0",
 		"frontend-js-web": "*",
-		"react": "18.2.0"
+		"react": "18.3.1"
 	},
 	"main": "journal_article/js/index.js",
 	"name": "@liferay/journal-taglib",

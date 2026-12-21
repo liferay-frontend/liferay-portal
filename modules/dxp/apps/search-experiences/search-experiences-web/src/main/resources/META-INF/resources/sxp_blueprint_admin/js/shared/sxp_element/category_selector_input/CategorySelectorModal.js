@@ -256,12 +256,12 @@ function TreeViewGroup({
 }
 
 function CategorySelectorModal({
-	tree = [],
 	multiple,
-	onChangeValue,
-	onChangeTree,
-	onClose,
 	observer,
+	onChangeTree,
+	onChangeValue,
+	onClose,
+	tree = [],
 	value,
 }) {
 	const [currentSite, setCurrentSite] = useState({

@@ -216,12 +216,12 @@ export function ClayDropDownWithItems({
 	onActiveChange,
 	onSearchValueChange = () => {},
 	renderMenuOnClick,
-	searchable,
 	searchProps,
 	searchValue = '',
-	triggerIcon = null,
+	searchable,
 	spritemap,
 	trigger,
+	triggerIcon = null,
 	...otherProps
 }: Props) {
 	const triggerElementRef = useRef<HTMLButtonElement | null>(null);

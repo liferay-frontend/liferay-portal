@@ -41,10 +41,10 @@ const exclude = new Set([
 ]);
 
 function ItemContainer({
-	item = {},
-	index,
-	keyValue,
 	children,
+	index,
+	item = {},
+	keyValue,
 }: Record<string, any>) {
 	return (
 		<ItemContextProvider value={{...item, index, key: keyValue}}>

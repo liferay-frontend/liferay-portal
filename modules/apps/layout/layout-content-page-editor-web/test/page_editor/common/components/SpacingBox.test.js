@@ -40,11 +40,11 @@ jest.mock(
 );
 
 const SpacingBoxTest = ({
-	itemConfig = {},
 	canSetCustomValue = true,
+	itemConfig = {},
 	onChange = () => {},
-	value = {},
 	selectedViewportSize = VIEWPORT_SIZES.desktop,
+	value = {},
 }) => (
 	<StoreMother.Component
 		getState={() => ({

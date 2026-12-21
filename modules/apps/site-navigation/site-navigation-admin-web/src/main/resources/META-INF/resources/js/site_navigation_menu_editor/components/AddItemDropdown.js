@@ -11,9 +11,9 @@ import {useConstants} from '../contexts/ConstantsContext';
 
 export function AddItemDropDown({
 	className,
-	trigger,
 	order = -1,
 	parentSiteNavigationMenuItemId = 0,
+	trigger,
 }) {
 	const [active, setActive] = useState(false);
 	const {addSiteNavigationMenuItemOptions} = useConstants();

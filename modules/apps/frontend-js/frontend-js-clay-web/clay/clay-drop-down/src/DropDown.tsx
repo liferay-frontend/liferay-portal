@@ -182,7 +182,7 @@ const List = React.forwardRef<
 
 let counter = 0;
 
-function DropDown<T>({
+function DropDown<T extends Record<string, any> | string | number>({
 	active,
 	ai,
 	alignmentByViewport,

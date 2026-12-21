@@ -12,11 +12,11 @@ import React, {useState} from 'react';
 const noop = () => {};
 
 const CheckinModal = ({
+	callback = noop,
 	checkedOut,
+	dlVersionNumberIncreaseValues,
 	observer,
 	onModalClose = noop,
-	callback = noop,
-	dlVersionNumberIncreaseValues,
 }) => {
 	const {MAJOR, MINOR, NONE} = dlVersionNumberIncreaseValues;
 	const [changeLog, setChangeLog] = useState('');

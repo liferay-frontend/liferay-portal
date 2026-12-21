@@ -134,8 +134,8 @@ const clearRelationships = () => {
 
 const renderComponent = ({
 	fragmentEntryKey = 'textFragment',
-	mappedFieldId,
 	item = INPUT_ITEM_1,
+	mappedFieldId,
 } = {}) => {
 	const mockDispatch = jest.fn((a) => {
 		if (typeof a === 'function') {

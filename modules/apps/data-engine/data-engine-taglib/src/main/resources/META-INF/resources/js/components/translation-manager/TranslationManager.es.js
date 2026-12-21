@@ -45,13 +45,13 @@ export function TranslationManagerLabel({
 
 export default function TranslationManager({
 	availableLanguageIds,
+	className,
 	defaultLanguageId = themeDisplay.getDefaultLanguageId(),
 	editingLanguageId = themeDisplay.getDefaultLanguageId(),
 	onActiveChange = () => {},
 	onEditingLanguageIdChange,
 	showUserView = false,
 	translatedLanguageIds,
-	className,
 }) {
 	const [active, setActive] = useState(false);
 	const [_availableLanguageIds, setAvailableLanguageIds] = useState({});

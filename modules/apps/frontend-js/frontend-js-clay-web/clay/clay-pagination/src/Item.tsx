@@ -16,8 +16,8 @@ export interface IPaginationItemProps
 }
 
 export function Item({
-	as: As = ClayLink,
 	active = false,
+	as: As = ClayLink,
 	children,
 	disabled = false,
 	href,

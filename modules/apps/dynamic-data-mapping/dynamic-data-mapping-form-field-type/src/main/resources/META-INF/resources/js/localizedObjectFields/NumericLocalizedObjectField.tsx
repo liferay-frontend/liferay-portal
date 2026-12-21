@@ -30,8 +30,8 @@ export default function NumericLocalizedObjectField({
 	onChange,
 	placeholder,
 	predefinedValue,
-	symbols: symbolsProp = {decimalSymbol: '.'},
 	settingsContext,
+	symbols: symbolsProp = {decimalSymbol: '.'},
 	value,
 	...otherProps
 }: NumericProps) {

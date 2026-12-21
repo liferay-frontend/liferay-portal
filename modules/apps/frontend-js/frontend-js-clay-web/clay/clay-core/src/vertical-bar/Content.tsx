@@ -23,7 +23,7 @@ interface IProps<T> extends Omit<ICollectionProps<T, unknown>, 'virtualize'> {
 	displayType?: 'light' | 'dark';
 }
 
-export function Content<T>({
+export function Content<T extends Record<string, any> | string | number>({
 	children,
 	displayType = 'light',
 	items,

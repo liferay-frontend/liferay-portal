@@ -19,10 +19,10 @@ import fetchData from '../utils/fetch/fetch_data';
  * @return {Object}
  */
 function useFetchData({
-	resource,
-	init,
-	getData = (responseContent) => responseContent,
 	defaultValue = [],
+	getData = (responseContent) => responseContent,
+	init,
+	resource,
 }) {
 	const [data, setData] = useState(defaultValue);
 

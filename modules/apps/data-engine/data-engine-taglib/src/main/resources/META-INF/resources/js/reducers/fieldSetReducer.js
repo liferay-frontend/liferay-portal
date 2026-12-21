@@ -35,8 +35,8 @@ export default function fieldSetReducer(state, action, config) {
 			const {activePage, editingLanguageId, pages} = state;
 
 			const {
-				fieldSet,
 				fieldName,
+				fieldSet,
 				indexes = {
 					columnIndex: 0,
 					pageIndex: activePage,

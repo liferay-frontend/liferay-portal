@@ -105,7 +105,11 @@ const CheckboxMultiple = ({
 const Main = ({
 	displayErrors,
 	inline,
+	localizedValueEdited,
 	name,
+	onBlur,
+	onChange,
+	onFocus,
 	options = [
 		{
 			label: 'Option 1',
@@ -116,15 +120,11 @@ const Main = ({
 			value: 'option2',
 		},
 	],
-	onBlur,
-	onChange,
-	onFocus,
 	predefinedValue,
 	readOnly,
 	showAsSwitcher = true,
 	valid,
 	value,
-	localizedValueEdited,
 	...otherProps
 }) => (
 	<FieldBase

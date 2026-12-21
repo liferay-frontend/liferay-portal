@@ -177,8 +177,8 @@ const BaseLabel = React.forwardRef<HTMLAnchorElement | HTMLSpanElement, IProps>(
 			closeButtonProps,
 			href,
 			innerElementProps = {},
-			withClose = true,
 			spritemap,
+			withClose = true,
 			...otherProps
 		},
 		ref

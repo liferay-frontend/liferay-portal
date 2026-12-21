@@ -13,8 +13,8 @@ import {slugToText} from '../../utils/utils.es';
 
 const ManagementToolbarResults = ({
 	keywords,
-	resultBar = [],
 	onClear,
+	resultBar = [],
 	totalResults,
 }) => (
 	<ClayResultsBar style={{width: '100%'}}>

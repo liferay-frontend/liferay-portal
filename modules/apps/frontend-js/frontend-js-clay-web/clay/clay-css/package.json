@@ -32,7 +32,7 @@
 	"devDependencies": {
 		"jsdom": "26.1.0",
 		"sass": "1.77.5",
-		"svgo": "2.8.0"
+		"svgo": "2.8.4"
 	},
 	"files": [
 		"index.js",

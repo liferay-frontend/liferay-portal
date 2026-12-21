@@ -20,8 +20,8 @@ const ListView = ({
 	actions,
 	addButton,
 	children,
-	customFetch,
 	columns,
+	customFetch,
 	defaultDelta = 20,
 	defaultSort = 'asc',
 	emptyState,
@@ -70,7 +70,7 @@ const ListView = ({
 	let totalPages;
 
 	if (response) {
-		({items = [], totalCount, lastPage: totalPages} = response);
+		({items = [], lastPage: totalPages, totalCount} = response);
 	}
 
 	useEffect(() => {

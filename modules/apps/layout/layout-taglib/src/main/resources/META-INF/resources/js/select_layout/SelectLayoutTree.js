@@ -22,9 +22,9 @@ export default function SelectLayoutTree({
 	itemSelectorReturnType,
 	itemSelectorSaveEvent,
 	items: initialItems = [],
+	multiSelection,
 	onItemsCountChange,
 	privateLayout,
-	multiSelection,
 	selectedLayoutIds,
 }) {
 	const {loadMoreItemsURL, maxPageSize} = config;

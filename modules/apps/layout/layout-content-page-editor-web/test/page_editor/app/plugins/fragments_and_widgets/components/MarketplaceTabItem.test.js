@@ -35,7 +35,7 @@ const mockContext = {
 	setView: jest.fn(),
 };
 
-function renderMarketPlaceTabItem({onClickRef, item = mockItem} = {}) {
+function renderMarketPlaceTabItem({item = mockItem, onClickRef} = {}) {
 	return render(<MarketplaceTabItem item={item} onClickRef={onClickRef} />);
 }
 

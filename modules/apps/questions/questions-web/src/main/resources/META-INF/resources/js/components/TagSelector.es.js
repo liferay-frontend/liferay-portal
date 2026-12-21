@@ -14,11 +14,11 @@ const TAGS_LIMIT = 5;
 const noop = () => {};
 
 export default function TagSelector({
-	tagsLimit = TAGS_LIMIT,
-	tagsChange,
-	tagsLoaded = noop,
-	tags = [],
 	showSelectButton = true,
+	tags = [],
+	tagsChange,
+	tagsLimit = TAGS_LIMIT,
+	tagsLoaded = noop,
 }) {
 	const context = useContext(AppContext);
 

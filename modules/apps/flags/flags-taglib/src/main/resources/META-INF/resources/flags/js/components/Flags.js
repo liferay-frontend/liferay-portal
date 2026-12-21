@@ -12,7 +12,6 @@ import useFlags from '../hooks/useFlags';
 import FlagsModal from './FlagsModal';
 
 const Flags = ({
-	namespace,
 	baseData,
 	btnProps,
 	captchaURI,
@@ -20,10 +19,11 @@ const Flags = ({
 	disabled = false,
 	forceLogin = false,
 	message = Liferay.Language.get('report'),
+	namespace,
 	onlyIcon = false,
 	pathTermsOfUse,
-	showIcon = true,
 	reasons,
+	showIcon = true,
 	signedIn = false,
 	uri,
 	viewMode,

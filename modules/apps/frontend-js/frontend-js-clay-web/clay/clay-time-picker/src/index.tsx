@@ -175,11 +175,11 @@ function TimePicker({
 		timeUp: 'Time up',
 	},
 	config = DEFAULT_CONFIG,
-	disabled = false,
 	defaultValue = {
 		hours: DEFAULT_VALUE,
 		minutes: DEFAULT_VALUE,
 	},
+	disabled = false,
 	icon = false,
 	id,
 	name,

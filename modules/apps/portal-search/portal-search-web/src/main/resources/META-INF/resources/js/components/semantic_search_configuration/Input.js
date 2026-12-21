@@ -45,15 +45,15 @@ function PasswordInput(props) {
 }
 
 function Input({
-	error,
 	children,
 	disabled,
+	error,
 	helpText,
+	items,
 	label,
 	name,
 	onBlur,
 	onChange,
-	items,
 	options = {},
 	providerName = '',
 	required = false,

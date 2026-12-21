@@ -183,8 +183,8 @@ const SXPElementList = ({
 };
 
 function AddSXPElement({
-	isIndexCompany,
 	emptyMessage = Liferay.Language.get('no-query-elements-found'),
+	isIndexCompany,
 	onAddSXPElement,
 	querySXPElements,
 }) {

@@ -9,16 +9,16 @@ import {EdgeText, getEdgeCenter, getSmoothStepPath} from 'react-flow-renderer';
 import MarkerEndDefinition, {markerEndId} from './MarkerEndDefinition';
 
 export default function Edge({
+	data: {eventObserver, text},
 	id,
+	source,
+	sourcePosition,
 	sourceX,
 	sourceY,
+	style = {},
+	targetPosition,
 	targetX,
 	targetY,
-	sourcePosition,
-	targetPosition,
-	source,
-	style = {},
-	data: {eventObserver, text},
 }) {
 	const [labelVisible, setLabelVisible] = useState(false);
 

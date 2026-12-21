@@ -7,9 +7,9 @@ import {openSelectionModal} from 'frontend-js-components-web';
 
 export function openItemSelector({
 	callback,
+	destroyedCallback = null,
 	eventName,
 	itemSelectorURL,
-	destroyedCallback = null,
 	modalProps = {},
 	selectedItem,
 	transformValueCallback,

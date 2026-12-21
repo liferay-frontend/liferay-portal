@@ -24,7 +24,7 @@ type Props = {
 /**
  * Renders Hue component
  */
-function ClayColorPickerHue({value = 0, onChange = () => {}}: Props) {
+function ClayColorPickerHue({onChange = () => {}, value = 0}: Props) {
 	return (
 		<div className="clay-color-form-group">
 			<ClaySlider

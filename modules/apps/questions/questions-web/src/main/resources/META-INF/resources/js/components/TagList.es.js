@@ -9,7 +9,7 @@ import React from 'react';
 import Link from '../components/Link.es';
 import {withRouter} from '../hooks/withRouter.es';
 
-export default withRouter(({tags = [], sectionTitle = ''}) => {
+export default withRouter(({sectionTitle = '', tags = []}) => {
 	if (tags.length) {
 		tags = [...tags].sort();
 	}

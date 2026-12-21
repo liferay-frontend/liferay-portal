@@ -347,6 +347,9 @@ const listStyleUpperRoman =
 const local =
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M4.2 3c-.584 0-1.145.23-1.557.643A2.2 2.2 0 0 0 2 5.199v8.719a2.194 2.194 0 0 0 2.2 2.195h11.624a2.194 2.194 0 0 0 2.196-2.195V7.621a2.194 2.194 0 0 0-2.195-2.2h-5.393l-1.237-2.06A.75.75 0 0 0 8.56 3zm0 1.488h3.935l1.236 2.06a.75.75 0 0 0 .64.362h5.813a.71.71 0 0 1 .707.71v6.298a.707.707 0 0 1-.707.707H4.2a.71.71 0 0 1-.71-.707V5.199a.71.71 0 0 1 .71-.71Z"/></svg>';
 
+const locate =
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 .5a.75.75 0 0 1 .75.75v2.043a6.75 6.75 0 0 1 5.956 5.957h2.044a.75.75 0 0 1 0 1.5h-2.044a6.75 6.75 0 0 1-5.956 5.956v2.044a.75.75 0 0 1-1.5 0v-2.044a6.75 6.75 0 0 1-5.956-5.956H1.25a.75.75 0 0 1 0-1.5h2.044A6.75 6.75 0 0 1 9.25 3.293V1.25A.75.75 0 0 1 10 .5m0 4.25a5.25 5.25 0 1 0 0 10.5 5.25 5.25 0 0 0 0-10.5m0 3a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5" clip-rule="evenodd"/></svg>';
+
 const lock =
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 1c3.314 0 5.8 2.686 5.8 6v1.9l.303.005c.504.052.897.478.897.995v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8c0-.517.393-.943.897-.995L4.2 8.9V7c0-3.314 2.486-6 5.8-6m0 1.5C7.515 2.5 5.7 4.515 5.7 7v1.9h8.6V7c0-2.485-1.815-4.5-4.3-4.5"/></svg>';
 
@@ -753,6 +756,7 @@ export {
 	listStyleUpperLatin as IconListStyleUpperLatin,
 	listStyleUpperRoman as IconListStyleUpperRoman,
 	local as IconLocal,
+	locate as IconLocate,
 	lock as IconLock,
 	loupe as IconLoupe,
 	lowVision as IconLowVision,

@@ -181,10 +181,10 @@ export function TreeView<T extends Record<string, any>>({
 	dragAndDropMode = 'single',
 	dragHandlerVisibility = 'visible',
 	expandDoubleClick = false,
+	expandOnCheck = false,
 	expandedKeys,
 	expanderClassName,
 	expanderIcons,
-	expandOnCheck = false,
 	indeterminate = true,
 	itemNameKey = 'name',
 	items,
@@ -203,8 +203,8 @@ export function TreeView<T extends Record<string, any>>({
 	selectedKeys,
 	selectionHydrationMode = 'hydrate-first',
 	selectionMode = 'single',
-	spritemap,
 	showExpanderOnHover = true,
+	spritemap,
 	...otherProps
 }: ITreeViewProps<T>) {
 	const rootRef = useRef<HTMLUListElement>(null);

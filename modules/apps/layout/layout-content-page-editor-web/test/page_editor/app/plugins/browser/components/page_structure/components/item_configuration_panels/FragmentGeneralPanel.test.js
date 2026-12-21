@@ -80,9 +80,9 @@ const item = {
 };
 
 const renderGeneralPanel = ({
-	segmentsExperienceId,
 	fragmentEntryLink = defaultFragmentEntryLink(),
 	restrictedItemIds = new Set(),
+	segmentsExperienceId,
 }) => {
 	const state = {
 		availableSegmentsExperiences: {

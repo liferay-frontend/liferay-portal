@@ -384,8 +384,8 @@ export function DragAndDropProvider<T>({
 	messages = defaultMessages,
 	mode,
 	nestedKey,
-	onItemMove,
 	onItemHover,
+	onItemMove,
 	rootRef,
 }: Props<T>) {
 	const {

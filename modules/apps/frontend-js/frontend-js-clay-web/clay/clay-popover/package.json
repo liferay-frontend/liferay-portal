@@ -4,7 +4,7 @@
 	],
 	"dependencies": {
 		"@clayui/shared": "^3.167.0",
-		"classnames": "2.3.1"
+		"classnames": "2.5.1"
 	},
 	"description": "ClayPopover component",
 	"devDependencies": {

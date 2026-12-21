@@ -98,11 +98,11 @@ function getProductFilter(
 export function MarketplaceContextProvider({
 	baseResourceURL,
 	children,
-	defaultView = MarketplaceView.PRODUCTS,
 	className,
+	defaultView = MarketplaceView.PRODUCTS,
+	onCloseModal,
 	permissions,
 	settings,
-	onCloseModal,
 }: MarketplaceContextProviderProps) {
 	const [loading, setLoading] = useState(false);
 	const [product, setProduct] = useState<Product>();

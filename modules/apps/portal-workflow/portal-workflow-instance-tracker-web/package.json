@@ -4,10 +4,10 @@
 		"@clayui/drop-down": "^3.167.0",
 		"@clayui/icon": "^3.167.0",
 		"@clayui/tooltip": "^3.167.0",
-		"classnames": "2.3.1",
+		"classnames": "2.5.1",
 		"dagre": "0.8.2",
 		"frontend-js-web": "*",
-		"react": "18.2.0",
+		"react": "18.3.1",
 		"react-flow-renderer": "9.7.0"
 	},
 	"jest": {

@@ -12,7 +12,7 @@ import {MemoryRouter} from 'react-router';
 
 import {AppContext} from '../src/main/resources/META-INF/resources/js/AppContext.es';
 
-export function renderComponent({contextValue = {}, fetch, ui, route = '/'}) {
+export function renderComponent({contextValue = {}, fetch, route = '/', ui}) {
 	window.scrollTo = jest.fn();
 
 	const client = new GraphQLClient({

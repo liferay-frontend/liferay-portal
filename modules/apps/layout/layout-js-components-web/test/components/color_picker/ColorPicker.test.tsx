@@ -57,10 +57,10 @@ jest.mock('frontend-js-web', () => ({
 }));
 
 const renderColorPicker = ({
+	editedTokenValues = {},
+	field = FIELD,
 	onValueSelect = () => {},
 	value = 'green',
-	field = FIELD,
-	editedTokenValues = {},
 } = {}) =>
 	render(
 		<StyleErrorsContextProvider>

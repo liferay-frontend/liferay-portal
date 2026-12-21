@@ -5,6 +5,7 @@
 
 import {
 	Assignee,
+	AssigneeTriggerProps,
 	AssigneeValue,
 } from '@liferay/object-dynamic-data-mapping-form-field-type';
 import React, {useState} from 'react';
@@ -76,7 +77,9 @@ export default function CustomAssignee({
 				}
 				showLabel={showLabel}
 				triggerClassName={triggerClassName}
-				triggerComponent={AssigneeTrigger}
+				triggerComponent={
+					AssigneeTrigger as React.ComponentType<AssigneeTriggerProps>
+				}
 				value={value}
 				visible={true}
 			/>

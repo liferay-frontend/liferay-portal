@@ -11,8 +11,8 @@ import {useFilterName} from '../../shared/components/filter/hooks/useFilterName.
 import filterConstants from '../../shared/components/filter/util/filterConstants.es';
 
 export default function RoleFilter({
-	completed = false,
 	className,
+	completed = false,
 	filterKey = filterConstants.roles.key,
 	options = {},
 	prefixKey = '',

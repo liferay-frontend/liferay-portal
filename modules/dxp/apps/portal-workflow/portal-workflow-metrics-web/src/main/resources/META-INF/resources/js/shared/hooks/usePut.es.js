@@ -8,7 +8,7 @@ import {useCallback} from 'react';
 
 import {adminBaseURL, headers, metricsBaseURL} from '../rest/fetch.es';
 
-const usePut = ({body = {}, admin = false, url}) => {
+const usePut = ({admin = false, body = {}, url}) => {
 	const fetchURL = admin
 		? `${adminBaseURL}${url}`
 		: `${metricsBaseURL}${url}`;

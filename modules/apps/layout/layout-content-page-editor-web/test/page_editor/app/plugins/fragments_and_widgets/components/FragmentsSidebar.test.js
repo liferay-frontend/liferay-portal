@@ -170,8 +170,8 @@ const NORMALIZED_TABS = [
 ];
 
 const renderComponent = ({
-	widgets = DEFAULT_WIDGETS,
 	viewMarketplace = false,
+	widgets = DEFAULT_WIDGETS,
 } = {}) => {
 	return render(
 		<DndProvider backend={HTML5Backend}>

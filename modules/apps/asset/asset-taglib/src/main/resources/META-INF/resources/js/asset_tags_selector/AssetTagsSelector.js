@@ -31,8 +31,8 @@ function AssetTagsSelector({
 	removeCallback,
 	selectedItems = [],
 	showLabel = true,
-	showSubtitle = true,
 	showSelectButton,
+	showSubtitle = true,
 	subtitle = Liferay.Language.get('other-metadata'),
 }) {
 	const selectButtonRef = useRef();

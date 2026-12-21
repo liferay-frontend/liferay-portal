@@ -403,7 +403,7 @@ export default function SearchBar({
 					>
 						<ClayDropDown.Group header={group.displayGroupName}>
 							{group.suggestions.map(
-								({text, attributes = {}}, index) => (
+								({attributes = {}, text}, index) => (
 									<ClayDropDown.Item
 										href={attributes.assetURL}
 										key={index}

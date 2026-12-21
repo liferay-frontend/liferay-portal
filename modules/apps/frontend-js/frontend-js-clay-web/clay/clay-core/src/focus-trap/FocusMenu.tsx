@@ -22,8 +22,8 @@ type FocusMenuProps<T, E extends HTMLElement> = {
  */
 export function FocusMenu<T, E extends HTMLElement>({
 	children,
-	menuRef,
 	focusableElements = FOCUSABLE_ELEMENTS,
+	menuRef,
 }: FocusMenuProps<T, E>): JSX.Element {
 	const {isFocusVisible} = useInteractionFocus();
 

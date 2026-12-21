@@ -9,7 +9,7 @@ import ClayIcon from '@clayui/icon';
 import React, {useEffect, useRef, useState} from 'react';
 
 const SearchInput = React.forwardRef(
-	({onChange = () => {}, setSearchClicked, searchText = ''}, ref) => {
+	({onChange = () => {}, searchText = '', setSearchClicked}, ref) => {
 		const [value, setValue] = useState(searchText);
 		const fallbackRef = useRef(null);
 		const searchInputRef = ref ? ref : fallbackRef;

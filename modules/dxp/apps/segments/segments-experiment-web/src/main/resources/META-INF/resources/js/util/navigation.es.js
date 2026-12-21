@@ -20,8 +20,8 @@ const EXPERIMENT_ACTION_URL_KEY = 'segmentsExperimentAction';
  * @param {string} [baseUrl=window.location.href]
  */
 export function navigateToExperience({
-	experienceId,
 	baseUrl = window.location.href,
+	experienceId,
 	params = [],
 }) {
 	const currentUrl = new URL(baseUrl);

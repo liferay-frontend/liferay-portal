@@ -14,10 +14,10 @@ import {LengthField} from '../../../../src/main/resources/META-INF/resources/pag
 const FIELD = {label: 'length-field', name: 'lengthField'};
 
 const renderLengthField = ({
-	onValueSelect = () => {},
-	value = '12px',
 	field = FIELD,
+	onValueSelect = () => {},
 	selectedViewportSize = 'desktop',
+	value = '12px',
 } = {}) =>
 	render(
 		<StoreAPIContextProvider

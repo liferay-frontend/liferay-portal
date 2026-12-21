@@ -21,9 +21,9 @@ function parse(req) {
 export default function sendFile({
 	file,
 	fileFieldName,
+	onError = noop,
 	onProgress = noop,
 	onSuccess = noop,
-	onError = noop,
 	url,
 }) {
 	const formData = new FormData();

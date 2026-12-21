@@ -22,8 +22,8 @@ export default function App({
 	propertiesViewURL,
 	script: initialScript = '',
 	showCacheableWarning = false,
-	showTemplateWarning = false,
 	showPropertiesPanel = false,
+	showTemplateWarning = false,
 	templateVariableGroups = [],
 }) {
 	const [selectedSidebarPanelId, setSelectedSidebarPanelId] = useState(

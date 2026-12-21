@@ -185,15 +185,15 @@ const FixedText = ({helpText, texts = []}) => {
 };
 
 const CodeMirrorEditor = ({
+	codeFooterText,
+	codeHeaderHelpText,
+	codeHeaderTexts,
+	content = '',
 	customDataAttributes,
 	customEntities,
 	customTags,
-	onChange = noop,
 	mode = 'html',
-	codeFooterText,
-	codeHeaderTexts,
-	codeHeaderHelpText,
-	content = '',
+	onChange = noop,
 	readOnly,
 	showHeader = true,
 }) => {

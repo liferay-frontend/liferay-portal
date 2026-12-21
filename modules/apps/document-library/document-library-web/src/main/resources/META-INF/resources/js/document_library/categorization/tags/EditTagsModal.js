@@ -26,11 +26,11 @@ const EditTagsModal = ({
 	fileEntries,
 	folderId,
 	groupIds,
+	observer,
+	onModalClose = noop,
 	pathModule,
 	repositoryId,
 	selectAll = false,
-	observer,
-	onModalClose = noop,
 }) => {
 	const {namespace} = useContext(EditTagsContext);
 

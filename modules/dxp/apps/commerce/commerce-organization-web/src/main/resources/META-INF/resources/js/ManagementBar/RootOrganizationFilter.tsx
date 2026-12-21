@@ -50,7 +50,7 @@ const RootOrganizationFilter = () => {
 		organizationsIds,
 		searchResult,
 		spritemap,
-	} = useContext(ChartContext);
+	} = useContext(ChartContext) as Record<string, any>;
 
 	const [changeApplied, setChangeApplied] = useState(true);
 	const [itemList, setItemList] = useState([] as Items);
