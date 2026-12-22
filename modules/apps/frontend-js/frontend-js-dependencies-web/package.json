@@ -25,6 +25,7 @@
 		"react-router": "7.18.4",
 		"react-text-mask": "5.4.3",
 		"react-transition-group": "4.4.5",
+		"remend": "1.5.2",
 		"text-mask-addons": "3.8.0",
 		"text-mask-core": "5.1.2",
 		"ua-parser-js": "2.0.9"

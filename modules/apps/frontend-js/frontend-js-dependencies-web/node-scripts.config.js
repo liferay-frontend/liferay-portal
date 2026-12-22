@@ -38,6 +38,7 @@ module.exports = {
 		'qs',
 		'react-router',
 		'react-text-mask',
+		'remend',
 		'text-mask-addons',
 		'text-mask-core',
 		'ua-parser-js',
