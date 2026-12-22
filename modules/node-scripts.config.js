@@ -10,7 +10,7 @@
  */
 
 module.exports = {
-	hash: 'b11c674335bafbf10eff5984d5671e444da46b89c6eea896932789ef184f54ad',
+	hash: '17758a01a5de5b61f0a84c369de437b4402d00d07fcefaf0d8756a79d97e64b8',
 	imports: {
 		'@liferay/accessibility-menu-web': [],
 		'@liferay/accessibility-settings-state-web': [],
@@ -189,6 +189,7 @@ module.exports = {
 			'qs',
 			'react-router',
 			'react-text-mask',
+			'remend',
 			'text-mask-addons',
 			'text-mask-core',
 			'ua-parser-js',
